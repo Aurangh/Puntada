@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17161b">
+<meta name="description" content="Lector de patrones de tejido y crochet: explica en español vuelta por vuelta, cuenta puntos e identifica puntos. Funciona sin conexión.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puntada">
+<title>Puntada — lector de patrones de tejido</title>
+<style>
+:root{
+  --bg:#17161b;--panel:#211f26;--panel2:#2a2830;--line:#3a3742;--txt:#ece8e1;--mut:#a7a19a;--acc:#e3845f;--acc2:#6cc3b0;--bad:#ef6f6f;--warn:#e9b75a;--ok:#7fcf8f;
+  --cell:#26242c;--yarn:#e3845f;--yarn2:#b8643f;--radius:12px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  --mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;
+}
+body.light{--bg:#f6f1e9;--panel:#fffdf9;--panel2:#f1ebe1;--line:#ddd4c6;--txt:#2b2621;--mut:#756c62;--acc:#c0603c;--acc2:#2f8a78;--bad:#c63d3d;--warn:#a87414;--ok:#2f8a4a;--cell:#fffaf2;--yarn:#c0603c;--yarn2:#8e4427}
+*{box-sizing:border-box}
+html{background:#17161b}html:has(body.light){background:#f6f1e9}body{min-height:100vh}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:24px;letter-spacing:.2px}
+.brand small{font-family:var(--sans);font-size:13px;color:var(--mut);margin-left:8px}
+nav{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px;border:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer;min-height:40px}
+nav button.on{background:var(--acc);color:#1a1310}
+.spacer{flex:1}
+.ghost{background:none;border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:40px}
+.ghost:hover{border-color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px}
+.card h2{font-family:var(--serif);font-weight:500;font-size:19px;margin:0 0 12px}
+.card h3{font-size:14px;font-weight:600;color:var(--mut);margin:14px 0 6px;text-transform:none}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 8px;border-radius:8px;font:inherit;cursor:pointer;min-height:42px}
+.seg button.on{background:var(--panel);color:var(--txt);box-shadow:0 0 0 1px var(--line)}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{font-family:var(--mono);font-size:14px;min-height:220px;resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.warn{color:var(--warn);border-color:var(--warn)}
+.tracker .where{font-size:14px;color:var(--mut)}
+.tracker .big{font-family:var(--serif);font-size:34px;line-height:1.1;margin:4px 0 8px}
+.tracker .expl{font-size:19px;line-height:1.55;margin:8px 0 12px}
+.tracker .nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--acc);color:#1a1310;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer;min-height:52px;min-width:120px}
+.btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.counter{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--mut);font-size:14px}
+.counter b{color:var(--txt);font-size:20px;min-width:2ch;text-align:center}
+.counter button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:18px;cursor:pointer}
+.err{color:var(--bad)}.wrn{color:var(--warn)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.rows li:hover{background:var(--panel2)}
+.rows li.cur{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
+.rows .n{font-weight:600}.rows .n small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.rows .cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.rows .raw{font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:2px}
+.svgwrap{overflow-x:auto;background:var(--panel2);border-radius:10px;padding:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dict-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.dict-tools input{max-width:320px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.st h4{margin:0;font-family:var(--serif);font-weight:500;font-size:19px}
+.st .al{font-size:13px;color:var(--mut)}
+.st .meta{display:flex;flex-wrap:wrap;gap:6px}
+.st p{margin:0;font-size:14px}
+.st .btn{min-height:44px;margin-top:auto;align-self:flex-start;padding:8px 16px}
+.thumb{background:var(--panel2);border-radius:8px;padding:8px;display:flex;justify-content:center}
+.wiz{max-width:720px}
+.q{font-family:var(--serif);font-size:24px;margin:0 0 6px}
+.qhelp{color:var(--mut);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:14px 16px;font:inherit;cursor:pointer;min-height:56px}
+.opt:hover{border-color:var(--acc)}
+.opt b{display:block}.opt span{color:var(--mut);font-size:14px}
+.trail{font-size:13px;color:var(--mut);margin-bottom:14px}
+.phgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:700px){.phgrid{grid-template-columns:minmax(0,1fr)}}
+.meas{width:100%;border-collapse:collapse;font-size:14px}.meas td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.meas td:first-child{color:var(--mut);width:44%}
+.icon{width:44px;height:44px;padding:0;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:1000px){.brand small{display:none}header{padding:10px 14px;gap:10px}nav button{padding:8px 12px}}
+.kv{display:flex;flex-direction:column;gap:14px}.kv-main{padding-bottom:8px}
+.kv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kv-name{color:var(--mut);font-size:15px}
+.kv-row{font-family:var(--serif);font-size:clamp(30px,5vw,44px);line-height:1.05}
+.kv-row small{font-size:.5em;color:var(--mut)}
+.kv-prog{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.kv-prog div{height:100%;width:0;background:var(--acc);transition:width .25s}
+.kv-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;touch-action:pan-y}
+@media (min-width:1000px) and (orientation:landscape){.kv-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.kv-chart{max-height:300px;overflow:auto;background:var(--panel2);border-radius:12px;padding:10px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:st}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:clamp(19px,2.6vw,24px);line-height:1.35;cursor:pointer;user-select:none;min-height:60px}
+.step .ck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#1a1310}
+.step.done{opacity:.45}.step.done .ck{background:var(--ok);border-color:var(--ok)}.step.done .tx{text-decoration:line-through}
+.step.next{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.rep{border:2px dashed var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.rep.done{opacity:.5}
+.rep-h{display:flex;align-items:center;gap:12px;font-size:18px;flex-wrap:wrap}
+.rep-h b{font-size:20px}.rep-h .n{margin-left:auto;font-size:22px;font-weight:600}
+.rep-h button{width:56px;height:56px;border-radius:14px;border:0;background:var(--acc);color:#1a1310;font-size:26px;font-weight:700;cursor:pointer}
+.rep-h button.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line);width:48px;height:48px;font-size:20px}
+.kv-bar{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%);z-index:4}
+.btn.big{min-height:64px;font-size:20px;border-radius:16px}.btn.big.sec{min-width:72px}.grow{flex:1}
+.kv-bar .counter{margin:0 4px}
+html,body{overflow-x:clip}
+@media (max-width:600px){
+ .brand{display:none}.spacer{display:none}header{flex-wrap:nowrap;padding:8px 10px;gap:8px}
+ nav{flex:1}nav button{flex:1;padding:8px 6px;font-size:15px}
+ main{padding:14px 12px}
+ .seg button{white-space:nowrap;font-size:15px;padding:9px 6px}
+ .kv-head{flex-wrap:wrap}#wake{font-size:14px;padding:6px 12px;min-height:36px}
+ .kv-bar{gap:8px}.kv-bar .lbl{display:none}.kv-bar .counter button{width:36px;height:40px}
+ .btn.big{font-size:18px;min-height:58px;padding:10px 12px}.btn.big.sec{min-width:56px}.lg{display:none}
+ .step{padding:12px 14px;gap:12px}.rep{padding:10px}.rep-h button{width:52px;height:52px}
+ .card{padding:14px}
+}
+.foot{color:var(--mut);font-size:13px;text-align:center;padding:20px}
+.sr{position:absolute;left:-9999px}
+@media print{header,nav,.noprint,.tracker .nav,.counter{display:none!important}body{background:#fff;color:#000}.card{border:0;break-inside:avoid}.grid{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Puntada<small>lector de patrones · dos agujas y crochet · v0.2</small></div>
+  <nav role="tablist">
+    <button class="on" data-v="analizar">Analizar</button>
+    <button data-v="diccionario">Diccionario</button>
+    <button data-v="identificar">Identificar</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="ghost icon" id="theme" aria-label="Cambiar tema" title="Cambiar tema"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+
+<main>
+<!-- ANALIZAR -->
+<section class="view on" id="v-analizar">
+ <div class="seg noprint" id="amode" style="max-width:420px;margin-bottom:16px"><button data-m="tejer" class="on">Tejer</button><button data-m="editar">Editar patrón</button></div>
+ <div id="knitView" class="kv">
+  <div class="kv-head">
+   <div style="min-width:0"><div class="kv-name" id="kvName"></div><div class="kv-row" id="kvRow"></div><div class="where" id="kvSide"></div></div>
+   <button class="ghost" id="wake" aria-pressed="false">Pantalla encendida: no</button>
+  </div>
+  <div class="kv-prog"><div id="kvBar"></div></div>
+  <div class="kv-main">
+   <div><ol class="steps" id="kvSteps"></ol><div id="kvMsg"></div></div>
+   <div class="kv-side"><div class="kv-chart" id="kvChart"></div><div class="where" id="kvCount" style="margin-top:10px"></div></div>
+  </div>
+  <div class="kv-bar">
+   <button class="btn sec big" id="kvPrev" aria-label="Vuelta anterior">←</button>
+   <div class="counter"><span class="lbl">Tejidas</span> <button id="kvMinus" aria-label="Restar">−</button><b id="kvDone">0</b><button id="kvPlus" aria-label="Sumar">+</button></div>
+   <button class="btn big grow" id="kvNext">Siguiente vuelta →</button>
+  </div>
+  <p class="where" style="text-align:center;margin:-4px 0 0">Toca cada paso al terminarlo · desliza a los lados para cambiar de vuelta</p>
+ </div>
+ <div class="grid" id="editView" style="display:none">
+  <div>
+   <div class="card noprint">
+    <h2>Patrón</h2>
+    <div class="seg" id="tech"><button data-t="knit" class="on">Dos agujas</button><button data-t="cro">Crochet</button></div>
+    <div class="row2">
+     <div><label class="f" for="castOn" id="castLbl">Puntos montados</label><input id="castOn" type="number" min="0" step="1" placeholder="Del patrón"></div>
+     <div class="croOnly"><label class="f" for="terms">Términos</label><select id="terms"><option value="auto">Detectar (US por defecto)</option><option value="us">US</option><option value="uk">UK</option></select></div>
+    </div>
+    <div class="croOnly"><label class="f" for="turn">Cadeneta de vuelta</label><select id="turn"><option value="no">Cuenta solo si el patrón lo dice</option><option value="yes">Siempre cuenta como punto</option></select></div>
+    <label class="f" for="txt">Pega el patrón en inglés (una vuelta por línea)</label>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div class="chips" id="summary"></div>
+    <div class="chips noprint">
+      <button class="ghost" id="save">Guardar proyecto</button>
+      <button class="ghost" id="copy">Copiar proyecto</button>
+      <label class="ghost" style="display:inline-flex;align-items:center">Abrir proyecto<input type="file" id="open" accept=".json,application/json" class="sr"></label>
+      <button class="ghost" id="print">Imprimir</button>
+    </div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h2 id="chartTitle">Gráfico</h2><div class="svgwrap" id="chart"></div><div class="legend" id="legend"></div></div>
+   <div class="card knitOnly"><h2>Vista previa del tejido</h2><div class="svgwrap" id="fabric"></div></div>
+   <div class="card"><h2>Vuelta por vuelta</h2><ul class="rows" id="rows"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- DICCIONARIO -->
+<section class="view" id="v-diccionario">
+ <div class="dict-tools">
+  <input id="q" placeholder="Buscar: arroz, resorte, conchas…" aria-label="Buscar en el diccionario">
+  <div class="seg" id="dtech" style="min-width:320px"><button data-t="all" class="on">Todos</button><button data-t="knit">Dos agujas</button><button data-t="cro">Crochet</button></div>
+ </div>
+ <div class="cards" id="cards"></div>
+</section>
+
+<!-- IDENTIFICAR -->
+<section class="view" id="v-identificar">
+ <div class="seg" id="idMode" style="max-width:420px;margin-bottom:16px"><button data-m="preguntas" class="on">Responder preguntas</button><button data-m="foto">Analizar una foto</button></div>
+ <div class="card wiz" id="wiz"></div>
+ <div class="card" id="photo" style="display:none">
+  <h2>Analizar una foto</h2>
+  <p class="where" style="margin-top:0">Funciona mejor con la tela plana, buena luz y la zona llenando la foto (al menos 15–20 píxeles por punto). Todo el análisis ocurre en este dispositivo, sin IA.</p>
+  <div class="row2" style="align-items:end">
+   <div><label class="f">Técnica</label><div class="seg" id="phTech"><button data-t="knit">Dos agujas</button><button data-t="cro" class="on">Crochet</button></div></div>
+   <div><label class="ghost" style="display:flex;justify-content:center;align-items:center;min-height:48px;cursor:pointer">Elegir foto<input type="file" id="phFile" accept="image/*" class="sr"></label></div>
+  </div>
+  <p class="where" id="phHint">Elige una foto para empezar.</p>
+  <canvas id="phCanvas" style="display:none;max-width:100%;border-radius:10px;touch-action:none;cursor:crosshair"></canvas>
+  <div class="chips"><button class="btn" id="phRun">Analizar</button><button class="ghost" id="phClear">Quitar recorte</button></div>
+  <div id="phOut" style="margin-top:16px"></div>
+ </div>
+</section>
+<div class="foot">Todo se procesa en este dispositivo. Los patrones no se envían a ningún servidor.</div>
+</main>
+
+<script>
+/* Motor de análisis de patrones — dos agujas y crochet */
+const KOPS = {
+  k: { c: 1, m: 1, es: 'derecho' },
+  p: { c: 1, m: 1, es: 'revés' },
+  ktbl: { c: 1, m: 1, es: 'derecho retorcido (por la hebra de atrás)' },
+  ptbl: { c: 1, m: 1, es: 'revés retorcido (por la hebra de atrás)' },
+  k2tog: { c: 2, m: 1, es: '2 juntos al derecho (disminución hacia la derecha)' },
+  k3tog: { c: 3, m: 1, es: '3 juntos al derecho (disminución doble)' },
+  p2tog: { c: 2, m: 1, es: '2 juntos al revés' },
+  ssk: { c: 2, m: 1, es: 'deslizar, deslizar y tejer juntos (disminución hacia la izquierda)' },
+  ssp: { c: 2, m: 1, es: 'deslizar, deslizar y tejer juntos al revés' },
+  yo: { c: 0, m: 1, es: 'lazada' },
+  m1l: { c: 0, m: 1, es: 'aumento invisible hacia la izquierda' },
+  m1r: { c: 0, m: 1, es: 'aumento invisible hacia la derecha' },
+  kfb: { c: 1, m: 2, es: 'tejer por delante y por detrás del mismo punto (aumento)' },
+  pfb: { c: 1, m: 2, es: 'tejer al revés por delante y por detrás del mismo punto (aumento)' },
+  sl: { c: 1, m: 1, es: 'deslizar' },
+};
+// Cómo se ve cada símbolo desde el derecho cuando se teje por el revés
+const WS_FLIP = { k: 'p', p: 'k', ktbl: 'ptbl', ptbl: 'ktbl', k2tog: 'p2tog', p2tog: 'k2tog', ssk: 'ssp', ssp: 'ssk' };
+
+const COPS = {
+  sc: { m: 1, es: 'punto bajo', pl: 'puntos bajos' },
+  hdc: { m: 1, es: 'punto medio alto', pl: 'puntos medio altos' },
+  dc: { m: 1, es: 'punto alto', pl: 'puntos altos' },
+  tr: { m: 1, es: 'punto alto doble', pl: 'puntos altos dobles' },
+  slst: { m: 1, es: 'punto deslizado', pl: 'puntos deslizados' },
+  puff: { m: 1, es: 'punto piña', pl: 'puntos piña' },
+  bobble: { m: 1, es: 'punto bodoque', pl: 'puntos bodoque' },
+  fpdc: { m: 1, es: 'punto alto en relieve por delante', pl: 'puntos altos en relieve por delante' },
+  bpdc: { m: 1, es: 'punto alto en relieve por detrás', pl: 'puntos altos en relieve por detrás' },
+  sc2tog: { m: 1, c: 2, es: '2 puntos bajos juntos (disminución)', pl: 'disminuciones de punto bajo' },
+  hdc2tog: { m: 1, c: 2, es: '2 puntos medio altos juntos (disminución)', pl: 'disminuciones de medio alto' },
+  dc2tog: { m: 1, c: 2, es: '2 puntos altos juntos (disminución)', pl: 'disminuciones de punto alto' },
+  inc: { m: 2, es: 'aumento (2 puntos bajos en el mismo punto)', pl: 'aumentos' },
+  dec: { m: 1, c: 2, es: 'disminución (2 puntos bajos juntos)', pl: 'disminuciones' },
+};
+
+function normKnit(s) {
+  return s.toLowerCase()
+    .replace(/\bknit\b/g, 'k').replace(/\bpurl\b/g, 'p')
+    .replace(/\bsl\s+(\d)/g, 'sl$1')
+    .replace(/\b(k|p)\s+(\d)\s*tog\b/g, '$1$2tog')
+    .replace(/\b(k|p)\s+(\d+)\b/g, '$1$2')
+    .replace(/\bacross\b|\baround\b/g, 'to end')
+    .replace(/\bstitch(es)?\b|\bst\b/g, 'sts')
+    .replace(/\bto (the )?last sts\b/g, 'to last 1 sts')
+    .replace(/\s+/g, ' ').trim();
+}
+
+const UK2US = [[/\bdtr\b/g, 'tr'], [/\btr2tog\b/g, 'dc2tog'], [/\bdc2tog\b/g, 'sc2tog'], [/\bhtr\b/g, 'hdc'], [/\btr\b/g, 'dc'], [/\bdc\b/g, 'sc'], [/\bss\b/g, 'slst']];
+function normCro(s, uk) {
+  s = s.toLowerCase();
+  if (uk) { const keys = []; UK2US.forEach(([re, r], i) => { s = s.replace(re, '\u00a7' + i + '\u00a7'); keys[i] = r; }); s = s.replace(/\u00a7(\d)\u00a7/g, (_, i) => keys[+i]); }
+  s = s.replace(/\bto (the )?last (st|ch)\b/g, 'to last 1 $2');
+  return s
+    .replace(/\bsl\s*st\b|\bslip stitch\b/g, 'slst')
+    .replace(/\bsingle crochet\b/g, 'sc').replace(/\bhalf double crochet\b/g, 'hdc').replace(/\bdouble crochet\b/g, 'dc').replace(/\btreble crochet\b|\btriple crochet\b/g, 'tr')
+    .replace(/\bchain\b/g, 'ch').replace(/\bskip\b/g, 'sk')
+    .replace(/\bmagic (ring|circle|loop)\b|\badjustable ring\b/g, 'mr')
+    .replace(/\bincrease\b/g, 'inc').replace(/\bdecrease\b/g, 'dec')
+    .replace(/\bback loops? only\b/g, 'blo').replace(/\bfront loops? only\b/g, 'flo')
+    .replace(/\binto\b/g, 'in').replace(/\beach of (the )?next\b/g, 'next')
+    .replace(/\bstitch(es)?\b|\bsts\b/g, 'st')
+    .replace(/\bpuff st\b/g, 'puff').replace(/\bbobble st\b/g, 'bobble')
+    .replace(/\bfront post double crochet\b/g, 'fpdc').replace(/\bback post double crochet\b/g, 'bpdc')
+    .replace(/\s+/g, ' ').trim();
+}
+
+/* Secuencia con grupos [..] x N, (..) N times; paréntesis sin repetición = nota */
+function parseSeq(t, opParser) {
+  const items = []; let i = 0, buf = '';
+  const flush = () => { buf.split(/[,;]|\.(?!\d)/).forEach(p => { p = p.trim(); if (p) items.push(...opParser(p)); }); buf = ''; };
+  while (i < t.length) {
+    const ch = t[i];
+    if (ch === '[' || ch === '(') {
+      const close = ch === '[' ? ']' : ')'; let depth = 1, j = i + 1;
+      while (j < t.length && depth) { if (t[j] === ch) depth++; else if (t[j] === close) depth--; j++; }
+      const inner = t.slice(i + 1, j - 1), after = t.slice(j);
+      const m = after.match(/^\s*(?:x\s*(\d+)|(\d+)\s*times?|(twice)|(to end|across|around))/);
+      const sh = !m && after.match(/^\s*(?:in|into)\s+([^,;]+)/);
+      flush();
+      if (m) { items.push({ kind: 'grp', body: parseSeq(inner, opParser), times: m[1] ? +m[1] : m[2] ? +m[2] : m[3] ? 2 : 'fill' }); i = j + m[0].length; }
+      else if (sh) { const t = sh[1].trim(); items.push({ kind: 'shell', body: parseSeq(inner, opParser), tgt: t, c: /^(the )?(same|mr)\b/.test(t) ? 0 : 1 }); i = j + sh[0].length; }
+      else { items.push({ kind: 'note', text: inner }); i = j; }
+      continue;
+    }
+    buf += ch; i++;
+  }
+  flush(); return items;
+}
+
+/* Repetición con asterisco */
+function parseBody(t, opParser) {
+  const idx = t.indexOf('*');
+  if (idx < 0) return parseSeq(t, opParser);
+  const pre = t.slice(0, idx); const rest = t.slice(idx + 1);
+  const m = rest.match(/[;,.]?\s*rep(?:eat)?\s+from\s+\*+\s*(.*)$/);
+  if (!m) return parseSeq(t.replace(/\*/g, ''), opParser);
+  const inner = rest.slice(0, m.index).replace(/\*/g, '');
+  let clause = m[1].trim(), times = 'fill', reserve = null, after = '';
+  let c;
+  if ((c = clause.match(/^(?:to end|across|around)\b[,;.]?\s*(.*)$/))) after = c[1];
+  else if ((c = clause.match(/^to (?:the )?last\s+(\d+)\s*(?:sts?|st|ch)?[,;.]?\s*(.*)$/))) { reserve = +c[1]; after = c[2]; }
+  else if ((c = clause.match(/^(\d+)\s+more\s+times?[,;.]?\s*(.*)$/))) { times = +c[1] + 1; after = c[2]; }
+  else if ((c = clause.match(/^(\d+)\s+times?(?:\s+(?:in all|total))?[,;.]?\s*(.*)$/))) { times = +c[1]; after = c[2]; }
+  else after = clause.replace(/^[^,;]*?[,;]/, '');
+  // "working last sc in top of turning ch" y similares son aclaraciones
+  after = after.replace(/^working [^,;]*[,;]?/, '');
+  return [...parseSeq(pre, opParser), { kind: 'grp', body: parseSeq(inner, opParser), times, reserve, star: true }, ...parseSeq(after, opParser)];
+}
+
+/* ---------- Dos agujas ---------- */
+function knitOp(piece) {
+  let m;
+  if (/^turn$/.test(piece) || piece === '') return [];
+  if ((m = piece.match(/^(k|p)(?:\s*tbl)?\s+to (?:the )?end$/))) return [{ kind: 'op', op: m[1], n: 'fill' }];
+  if ((m = piece.match(/^(k|p)\s+to (?:the )?last\s+(\d+)\s*sts?$/))) return [{ kind: 'op', op: m[1], n: 'fill', reserve: +m[2] }];
+  if (/^k the knits and p the purls$/.test(piece) || /^work (even|in patt(ern)?)$/.test(piece)) return [{ kind: 'op', op: 'asis', n: 'fill' }];
+  const out = [];
+  for (const tok of piece.split(' ')) {
+    if (!tok) continue;
+    if ((m = tok.match(/^(k|p)(\d+)?(tbl)?$/))) { out.push({ kind: 'op', op: m[1] + (m[3] ? 'tbl' : ''), n: m[2] ? +m[2] : 1 }); continue; }
+    if ((m = tok.match(/^(k|p)([23])tog(tbl)?$/))) { const op = m[1] + m[2] + 'tog'; if (KOPS[op]) { out.push({ kind: 'op', op, n: 1 }); continue; } }
+    if (/^(ssk|ssp|yo|kfb|pfb)$/.test(tok)) { out.push({ kind: 'op', op: tok, n: 1 }); continue; }
+    if ((m = tok.match(/^m1(l|r)?$/))) { out.push({ kind: 'op', op: m[1] === 'r' ? 'm1r' : 'm1l', n: 1 }); continue; }
+    if ((m = tok.match(/^sl(\d+)?$/))) { out.push({ kind: 'op', op: 'sl', n: m[1] ? +m[1] : 1 }); continue; }
+    if (/^(wyif|wyib|wyf|wyb|kwise|pwise|purlwise|knitwise)$/.test(tok) && out.length && out[out.length - 1].op === 'sl') { out[out.length - 1].note = /f$|wyif/.test(tok) ? 'con la hebra adelante' : /b$/.test(tok) ? 'con la hebra atrás' : ''; continue; }
+    if (/^(sts?|to|end|and|then|work|rep|from|row|rnd|in|patt)$/.test(tok)) continue;
+    return [{ kind: 'unknown', text: piece }];
+  }
+  return out;
+}
+
+/* ---------- Crochet ---------- */
+function croTargets(stitch, count, blo, tgtText) {
+  const parts = tgtText ? tgtText.split(/\s+and\s+(?:in\s+|on\s+)?/) : [''];
+  const out = [];
+  for (let t of parts) {
+    t = t.trim(); let m; const base = { kind: 'op', st: stitch, k: count, loop: blo };
+    if (!t) out.push({ ...base, c: COPS[stitch].c || 1, tgt: 'next' });
+    else if ((m = t.match(/^(?:the )?next (\d+) ?(?:st|ch|sc|dc|hdc|tr)?s?$/))) out.push({ ...base, c: COPS[stitch].c || 1, reps: +m[1], tgt: 'nextn' });
+    else if (/^(?:the )?next\b/.test(t)) out.push({ ...base, c: COPS[stitch].c || 1, tgt: /sp/.test(t) ? 'sp' : 'next' });
+    else if (/^each\b|^every\b/.test(t)) out.push({ ...base, c: COPS[stitch].c || 1, n: 'fill', tgt: 'each', unit: /\bch\b/.test(t) ? 'cadeneta' : 'punto' });
+    else if (/^(?:the )?same\b/.test(t)) out.push({ ...base, c: 0, tgt: 'same' });
+    else if (/^(?:the )?first\b/.test(t)) out.push({ ...base, c: 'first', tgt: 'first' });
+    else if (/^(?:the )?last\b/.test(t)) out.push({ ...base, c: COPS[stitch].c || 1, tgt: 'last' });
+    else if ((m = t.match(/^(\d+)(?:st|nd|rd|th) ch from (?:the )?hook$/))) out.push({ ...base, c: +m[1], tgt: 'hook', hook: +m[1] });
+    else if (/^(?:the )?mr$/.test(t)) out.push({ ...base, c: 0, tgt: 'mr' });
+    else if (/^top of|^turning ch|^ch-?\d*-?sp|^sp\b/.test(t)) out.push({ ...base, c: 1, tgt: 'sp' });
+    else out.push({ kind: 'unknown', text: stitch + ' in ' + t });
+  }
+  return out;
+}
+function croOp(piece) {
+  let m;
+  if (/^(turn|fasten off|do not turn)$/.test(piece) || piece === '') return [];
+  if (/^(join|slst to\b|join with)/.test(piece)) return [{ kind: 'op', st: 'join', c: 0, m: 0 }];
+  if ((m = piece.match(/^ch\s*(\d+)?$/))) return [{ kind: 'op', st: 'ch', k: m[1] ? +m[1] : 1, c: 0 }];
+  if ((m = piece.match(/^sk(?:ip)?\s+(?:the )?(?:next\s+)?(\d+)?\s*(?:st|ch|sc|dc|hdc|tr|ch-?\d*-? ?sp|sp)?s?$/))) return [{ kind: 'op', st: 'sk', c: m[1] ? +m[1] : 1, m: 0 }];
+  m = piece.match(/^(?:(\d+)\s+)?(sc2tog|hdc2tog|dc2tog|fpdc|bpdc|sc|hdc|dc|tr|slst|puff|bobble|inc|dec)(?:\s+(blo|flo))?(?:\s+(?:in|on|around)\s+(.*))?$/);
+  if (m) return croTargets(m[2], m[1] ? +m[1] : (m[2] === 'inc' ? 1 : 1), m[3] || '', m[4] || '');
+  return [{ kind: 'unknown', text: piece }];
+}
+
+/* ---------- Evaluación ---------- */
+function opCons(it, tech) {
+  if (tech === 'knit') return it.op === 'asis' ? 1 : KOPS[it.op].c;
+  return typeof it.c === 'number' ? it.c : 1;
+}
+function opMake(it, tech) {
+  if (tech === 'knit') return it.op === 'asis' ? 1 : KOPS[it.op].m;
+  if (it.st === 'ch') return it.turning ? (it.counts ? 1 : 0) : 1;
+  if (it.st === 'join' || it.st === 'sk') return 0;
+  return (COPS[it.st].m) * (it.k || 1);
+}
+function unitOf(items, tech) { // [consumo, hechos] por pasada, sin rellenos
+  let c = 0, m = 0;
+  for (const it of items) {
+    if (it.kind === 'op') { const r = it.n === 'fill' ? 0 : (it.reps || (tech === 'knit' ? it.n : 1)); c += opCons(it, tech) * r; m += opMake(it, tech) * r; }
+    else if (it.kind === 'grp' && it.times !== 'fill') { const u = unitOf(it.body, tech); c += u[0] * it.times; m += u[1] * it.times; }
+    else if (it.kind === 'shell') { c += it.c; m += unitOf(it.body, tech)[1]; }
+  }
+  return [c, m];
+}
+function findFills(items) {
+  const f = [];
+  for (const it of items) if ((it.kind === 'op' && it.n === 'fill') || (it.kind === 'grp' && it.times === 'fill')) f.push(it);
+  return f;
+}
+
+let GID = 0;
+function evalRow(items, avail, tech, ctx) {
+  const errs = [], warns = [];
+  // contexto de crochet: cadeneta de vuelta y "en el primer punto"
+  if (tech === 'cro') {
+    let seenStitch = false, turnCounts = false;
+    items.forEach((it, i) => {
+      if (it.kind !== 'op') return;
+      if (it.st === 'ch' && !seenStitch && !ctx.firstRow) {
+        it.turning = true; const nt = items[i + 1];
+        const note = nt && nt.kind === 'note' ? nt.text : '';
+        it.counts = /does not count|doesn'?t count|not counted/.test(note) ? false : /counts? as/.test(note) ? true : ctx.turnDefault;
+        if (it.counts) { it.c = 1; turnCounts = true; }
+      } else if (it.st !== 'ch') seenStitch = true;
+      if (it.c === 'first') it.c = turnCounts ? 0 : 1;
+    });
+    const walk = arr => arr.forEach(it => { if (it.kind === 'grp') walk(it.body); else if (it.c === 'first') it.c = 1; });
+    walk(items);
+  }
+  const unknown = []; const walkU = arr => arr.forEach(it => { if (it.kind === 'unknown') unknown.push(it.text); if (it.kind === 'grp' || it.kind === 'shell') walkU(it.body); });
+  walkU(items);
+  if (unknown.length) errs.push('No reconozco: «' + unknown.join('», «') + '»');
+  const fills = findFills(items);
+  if (fills.length > 1) errs.push('Hay más de una instrucción «hasta el final» en la vuelta.');
+  const fixed = unitOf(items, tech);
+  let fillTimes = 0;
+  if (fills.length === 1) {
+    const f = fills[0];
+    const u = f.kind === 'op' ? [opCons(f, tech), opMake(f, tech)] : unitOf(f.body, tech);
+    const free = avail - fixed[0];
+    if (u[0] <= 0) errs.push('La repetición no consume puntos y no se puede ajustar al ancho.');
+    else if (free < 0) errs.push(`La vuelta necesita ${fixed[0]} puntos pero solo hay ${avail}.`);
+    else if (free % u[0]) errs.push(`La repetición usa ${u[0]} puntos y no cabe en los ${free} disponibles (sobran ${free % u[0]}).`);
+    else fillTimes = free / u[0];
+    if (f.reserve != null) {
+      const idx = items.indexOf(f); const tail = unitOf(items.slice(idx + 1), tech)[0];
+      if (tail !== f.reserve) warns.push(`El patrón dice «hasta los últimos ${f.reserve} puntos», pero el final de la vuelta usa ${tail}.`);
+    }
+  }
+  // expansión
+  const made = []; let cons = 0;
+  const prevRS = ctx.prevRS || [];
+  const emit = (it, times) => {
+    for (let r = 0; r < times; r++) {
+      if (tech === 'knit') {
+        if (it.op === 'asis') { const col = ctx.ws ? cons : prevRS.length - 1 - cons; const below = prevRS[col] || 'k'; made.push(ctx.ws ? (WS_FLIP[below] || below) : below); cons += 1; continue; }
+        const K = KOPS[it.op]; cons += K.c;
+        if (it.op === 'kfb' || it.op === 'pfb') { made.push(it.op[0], it.op); } else made.push(it.op);
+      } else {
+        cons += typeof it.c === 'number' ? it.c : 1;
+        const g = it.st === 'ch' ? 'ch' : it.st;
+        if (it.st === 'join' || it.st === 'sk') continue;
+        if (it.st === 'ch') { made.push({ g: it.turning ? 'tch' : 'ch', k: it.k || 1, pos: opMake(it, tech) }); continue; }
+        if (it.st === 'inc') { const gid = ++GID; made.push({ g: 'sc', pos: 1, gid, gi: 0, gn: 2 }, { g: 'sc', pos: 1, gid, gi: 1, gn: 2 }); continue; }
+        const k = it.k || 1; const gid = k > 1 && it.tgt !== 'mr' ? ++GID : 0;
+        for (let q = 0; q < k; q++) made.push({ g, loop: it.loop, pos: 1, gid, gi: q, gn: k });
+      }
+    }
+  };
+  const run = (arr, mult) => {
+    for (let r = 0; r < mult; r++) for (const it of arr) {
+      if (it.kind === 'op') emit(it, it.n === 'fill' ? fillTimes : (it.reps || (tech === 'knit' ? it.n : 1)));
+      else if (it.kind === 'grp') run(it.body, it.times === 'fill' ? fillTimes : it.times);
+      else if (it.kind === 'shell') { const c0 = cons, n0 = made.length; run(it.body, 1); cons = c0 + it.c; const gid = ++GID; const part = made.slice(n0); part.forEach((g, q) => { g.gid = gid; g.gi = q; g.gn = part.length; g.shell = true; }); }
+    }
+  };
+  if (!errs.length) run(items, 1);
+  const positions = tech === 'knit' ? made.length : made.reduce((a, g) => a + g.pos, 0);
+  if (!errs.length && cons !== avail && !(tech === 'cro' && ctx.round && avail === 0)) {
+    if (cons < avail) (tech === 'cro' ? warns : errs).push(`Quedan ${avail - cons} puntos sin trabajar al final de la vuelta.`);
+    else errs.push(`La vuelta usa ${cons} puntos pero solo hay ${avail}.`);
+  }
+  return { made, positions, cons, errs, warns, fillTimes };
+}
+
+/* ---------- Explicación en español ---------- */
+function esKnit(it, times) {
+  const K = KOPS[it.op];
+  if (it.op === 'asis') return 'tejer los puntos como se presentan (derecho sobre derecho, revés sobre revés) hasta el final';
+  const n = it.n === 'fill' ? times : it.n;
+  let s;
+  if (it.op === 'k' || it.op === 'p' || it.op === 'ktbl' || it.op === 'ptbl') s = `${n} ${K.es}`;
+  else if (it.op === 'sl') s = `deslizar ${n} punto${n > 1 ? 's' : ''}${it.note ? ' ' + it.note : ''}`;
+  else s = (n > 1 ? n + '× ' : '') + K.es;
+  if (it.n === 'fill') s += it.reserve != null ? ` (hasta que ${it.reserve === 1 ? 'quede 1 punto' : 'queden ' + it.reserve + ' puntos'})` : ' hasta el final';
+  return s;
+}
+const TGT = { next: 'en el siguiente punto', nextn: '', each: 'en cada punto hasta el final', same: 'en el mismo punto', first: 'en el primer punto', last: 'en el último punto', mr: 'en el anillo mágico', sp: 'en el siguiente espacio' };
+function esCro(it, times) {
+  if (it.st === 'ch') return it.turning ? `${it.k} cadeneta${it.k > 1 ? 's' : ''} para subir (${it.counts ? 'cuenta como punto' : 'no cuenta como punto'})` : `${it.k} cadeneta${it.k > 1 ? 's' : ''}`;
+  if (it.st === 'sk') return `saltar ${it.c} punto${it.c > 1 ? 's' : ''}`;
+  if (it.st === 'join') return 'cerrar la ronda con un punto deslizado';
+  const C = COPS[it.st]; const k = it.k || 1;
+  let name = k > 1 ? `${k} ${C.pl}` : `1 ${C.es}`;
+  if (it.st === 'inc' || /2tog|dec/.test(it.st)) name = k > 1 ? `${k} ${C.pl}` : C.es;
+  const loop = it.loop === 'blo' ? ' por la hebra trasera' : it.loop === 'flo' ? ' por la hebra delantera' : '';
+  let where = it.tgt === 'hook' ? `en la ${it.hook}.ª cadeneta desde el ganchillo` : it.tgt === 'nextn' ? `en cada uno de los siguientes ${it.reps} puntos` : TGT[it.tgt] || '';
+  if (it.n === 'fill') where = `en cada ${it.unit || 'punto'} restante (${times})`;
+  if (it.st === 'inc' && it.n === 'fill') name = 'aumento';
+  return `${name}${loop} ${where}`.trim();
+}
+function explain(items, tech, fillTimes) {
+  const parts = [];
+  for (const it of items) {
+    if (it.kind === 'op') parts.push(tech === 'knit' ? esKnit(it, fillTimes) : esCro(it, fillTimes));
+    else if (it.kind === 'grp') {
+      const t = it.times === 'fill' ? fillTimes : it.times;
+      const tail = it.times === 'fill' ? (it.reserve != null ? `, hasta que ${it.reserve === 1 ? 'quede 1 punto' : 'queden ' + it.reserve + ' puntos'}` : ' hasta el final') : '';
+      parts.push(`repetir ${t} ${t === 1 ? 'vez' : 'veces'}${tail}: [${explain(it.body, tech, fillTimes)}]`);
+    }
+    else if (it.kind === 'shell') {
+      const where = /same/.test(it.tgt) ? 'en el mismo punto' : /mr|ring/.test(it.tgt) ? 'en el anillo mágico' : /sp/.test(it.tgt) ? 'en el siguiente espacio' : 'en el siguiente punto';
+      parts.push(`(${explain(it.body, tech, fillTimes).replace(/ en el siguiente punto/g, '')}) ${where}`);
+    }
+  }
+  return parts.join(', ');
+}
+
+/* Pasos para el modo tejer: cada instrucción en su línea, repeticiones como bloque */
+function stepsOf(items, tech, fillTimes) {
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1); const out = [];
+  for (const it of items) {
+    if (it.kind === 'op') out.push({ t: cap(tech === 'knit' ? esKnit(it, fillTimes) : esCro(it, fillTimes)) });
+    else if (it.kind === 'shell') out.push({ t: cap(explain([it], tech, fillTimes)) });
+    else if (it.kind === 'grp') { const n = it.times === 'fill' ? fillTimes : it.times;
+      out.push({ rep: n, tail: it.times === 'fill' ? (it.reserve != null ? (it.reserve === 1 ? 'hasta que quede 1 punto' : `hasta que queden ${it.reserve} puntos`) : 'hasta el final') : '', steps: stepsOf(it.body, tech, fillTimes) }); }
+  }
+  return out;
+}
+
+/* ---------- Patrón completo ---------- */
+function parsePattern(text, opts) {
+  const tech = opts.tech; const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+  let start = opts.castOn || 0, startFrom = opts.castOn ? 'campo' : null;
+  const rows = []; const defs = {}; const notes = [];
+  let ukDetected = /\buk terms\b/i.test(text), usDetected = /\bus terms\b/i.test(text);
+  const uk = tech === 'cro' && (opts.terms === 'uk' || (opts.terms === 'auto' && ukDetected));
+  for (const raw of lines) {
+    let line = raw.replace(/\s+/g, ' ');
+    const lab = line.match(/^(rows?|rnds?|rounds?|r)\s*([\d\s,\-–&]+(?:and\s+\d+)?)\s*(\((rs|ws)\))?\s*[:.\-–]\s*(.*)$/i);
+    if (!lab) {
+      let m;
+      if (!rows.length && (m = line.match(/^(?:co|cast on)\s+(\d+)/i)) && tech === 'knit') { if (!opts.castOn) { start = +m[1]; startFrom = 'patrón'; } continue; }
+      if (!rows.length && (m = line.match(/^(?:ch|chain)\s+(\d+)\b/i)) && tech === 'cro') { if (!opts.castOn) { start = +m[1]; startFrom = 'patrón'; } continue; }
+      if (/^(us|uk) terms/i.test(line) || /^(notes?|abbreviations?|materials?|gauge)\b/i.test(line)) { notes.push(line); continue; }
+      if (!rows.length && !/[*,]/.test(line)) { notes.push(line); continue; }
+      rows.push({ nums: [rows.length + 1], round: false, side: null, body: line, raw });
+      continue;
+    }
+    const nums = [];
+    lab[2].replace(/and/g, ',').replace(/&/g, ',').split(',').forEach(p => {
+      const r = p.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/); if (r) { for (let n = +r[1]; n <= +r[2]; n++) nums.push(n); } else if (/^\d+$/.test(p.trim())) nums.push(+p.trim());
+    });
+    rows.push({ nums, round: /^r(nd|ound)/i.test(lab[1]), side: lab[4] ? lab[4].toUpperCase() : null, body: lab[5], raw });
+  }
+  // desplegar filas y "rep rows a-b"
+  const flat = [];
+  for (const r of rows) {
+    const rep = r.body.match(/^rep(?:eat)?\s+rows?\s+(\d+)\s*(?:[-–]|and|to)\s*(\d+)/i) || r.body.match(/^rep(?:eat)?\s+(?:rnds?|rounds?)\s+(\d+)\s*(?:[-–]|and|to)\s*(\d+)/i);
+    const rep1 = r.body.match(/^rep(?:eat)?\s+(?:row|rnd|round)\s+(\d+)\b/i);
+    r.nums.forEach((n, idx) => {
+      let body = r.body, src = null;
+      if (rep) { const a = +rep[1], b = +rep[2]; const k = a + (idx % (b - a + 1)); src = k; body = defs[k] ? defs[k].body : body; }
+      else if (rep1) { src = +rep1[1]; body = defs[src] ? defs[src].body : body; }
+      const e = { n, round: r.round, side: r.side, body, src, raw: r.raw };
+      defs[n] = e; flat.push(e);
+    });
+  }
+  flat.sort((a, b) => a.n - b.n);
+  // evaluar
+  let avail = start, prevRS = [];
+  const out = [];
+  flat.forEach((r, i) => {
+    let body = r.body; let count = null; let m;
+    const cre = /\(\s*(\d+)\s*(?:sts?|stitches|sc|dc|hdc|puntos|p\.?|st)?\s*\)\s*[.,]?\s*(?:turn\.?)?\s*$|[–—]\s*(\d+)\s*(?:sts?|stitches)\.?\s*$/i;
+    if ((m = body.match(cre))) { count = +(m[1] || m[2]); body = body.slice(0, m.index); }
+    const norm = tech === 'knit' ? normKnit(body) : normCro(body, uk);
+    const items = parseBody(norm.replace(/[.]\s*$/, ''), tech === 'knit' ? knitOp : croOp);
+    const ws = tech === 'knit' && !r.round && (r.side ? r.side === 'WS' : r.n % 2 === 0);
+    const ctx = { firstRow: i === 0, round: r.round, turnDefault: opts.turnCounts === 'yes', prevRS, ws };
+    const res = evalRow(items, avail, tech, ctx);
+    if (count != null && !res.errs.length && count !== res.positions) res.errs.push(`El patrón indica ${count} puntos, pero la vuelta produce ${res.positions}.`);
+    // glifos vistos por el derecho (dos agujas)
+    let rsView = null;
+    if (tech === 'knit' && !res.errs.length) {
+      const g = res.made.map(x => ws ? (WS_FLIP[x] || x) : x);
+      rsView = ws ? g : g.slice().reverse(); // índice 0 = columna izquierda del gráfico
+      prevRS = rsView;
+    }
+    const expl = res.errs.length ? '' : explain(items, tech, res.fillTimes);
+    const steps = res.errs.length ? [] : stepsOf(items, tech, res.fillTimes);
+    out.push({ ...r, items, ...res, count, ws, rsView, avail, expl, steps });
+    if (!res.errs.length) avail = res.positions;
+  });
+  return { tech, rows: out, start, startFrom, notes, uk, ukDetected, usDetected, round: out.length > 0 && out.every(r => r.round) };
+}
+
+
+
+</script>
+<script>
+/* ---------- Diccionario ---------- */
+const DICT = [
+ {id:'jersey',tech:'knit',name:'Punto jersey',al:['punto media','punto liso'],en:'Stockinette',mult:'Cualquier número de puntos',rev:false,tags:{fam:'tex',arr:'smooth'},desc:'Tela lisa de V por el derecho y nudos por el revés. Se enrolla en los bordes.',pat:'CO 16 sts.\nRow 1 (RS): k to end.\nRow 2 (WS): p to end.'},
+ {id:'bobo',tech:'knit',name:'Punto bobo',al:['punto Santa Clara'],en:'Garter stitch',mult:'Cualquier número de puntos',rev:true,tags:{fam:'tex',arr:'rows'},desc:'Todas las vueltas al derecho. Crestas horizontales, igual por ambos lados y no se enrolla.',pat:'CO 16 sts.\nRow 1: k to end.\nRow 2: k to end.'},
+ {id:'el11',tech:'knit',name:'Elástico 1×1',al:['resorte 1×1','canalé 1×1'],en:'1x1 rib',mult:'Múltiplo de 2',rev:true,tags:{fam:'tex',arr:'columns'},desc:'Columnas alternas de derecho y revés. Muy elástico; ideal para puños y cuellos.',pat:'CO 16 sts.\nRow 1 (RS): *k1, p1; rep from * to end.\nRow 2 (WS): *k1, p1; rep from * to end.'},
+ {id:'el22',tech:'knit',name:'Elástico 2×2',al:['resorte 2×2','canalé 2×2'],en:'2x2 rib',mult:'Múltiplo de 4 + 2',rev:true,tags:{fam:'tex',arr:'columns'},desc:'Columnas de dos derechos y dos reveses. Elástico y con más relieve que el 1×1.',pat:'CO 18 sts.\nRow 1 (RS): k2, *p2, k2; rep from * to end.\nRow 2 (WS): p2, *k2, p2; rep from * to end.'},
+ {id:'arroz',tech:'knit',name:'Punto arroz',al:['arroz simple'],en:'Seed stitch',mult:'Múltiplo de 2',rev:true,tags:{fam:'tex',arr:'alt'},desc:'Derecho y revés alternados en cada punto y cada vuelta. Textura granulada que no se enrolla.',pat:'CO 16 sts.\nRow 1 (RS): *k1, p1; rep from * to end.\nRow 2 (WS): *p1, k1; rep from * to end.'},
+ {id:'arrozd',tech:'knit',name:'Punto arroz doble',al:['punto musgo'],en:'Moss stitch',mult:'Múltiplo de 2',rev:true,tags:{fam:'tex',arr:'alt'},desc:'Como el arroz, pero el dibujo cambia cada dos vueltas.',pat:'CO 16 sts.\nRow 1 (RS): *k1, p1; rep from * to end.\nRow 2 (WS): *k1, p1; rep from * to end.\nRow 3: *p1, k1; rep from * to end.\nRow 4: *p1, k1; rep from * to end.'},
+ {id:'cesta',tech:'knit',name:'Punto cesta',al:['punto canasta'],en:'Basketweave',mult:'Múltiplo de 8',rev:true,tags:{fam:'tex',arr:'blocks'},desc:'Bloques alternos de jersey y revés que imitan un tejido de cestería.',pat:'CO 16 sts.\nRows 1-4: *k4, p4; rep from * to end.\nRows 5-8: *p4, k4; rep from * to end.'},
+ {id:'calado',tech:'knit',name:'Calado simple',al:['vuelta de ojales'],en:'Eyelet row',mult:'Múltiplo de 2 + 2',rev:false,tags:{fam:'lace'},desc:'Una vuelta de lazadas y disminuciones forma una línea de agujeros. Sirve para pasar cintas.',pat:'CO 16 sts.\nRow 1 (RS): k to end.\nRow 2 (WS): p to end.\nRow 3: k1, *yo, k2tog; rep from * to last st, k1. (16 sts)\nRow 4: p to end.'},
+ {id:'revers',tech:'knit',name:'Jersey revés',al:['punto revés','revés del jersey'],en:'Reverse stockinette',mult:'Cualquier número de puntos',rev:false,tags:{fam:'tex',arr:'bumps'},desc:'El revés del punto jersey usado como cara principal: solo nudos, sin V. Fondo clásico para ochos.',pat:'CO 16 sts.\nRow 1 (RS): p to end.\nRow 2 (WS): k to end.'},
+ {id:'el31',tech:'knit',name:'Elástico 3×1',al:['resorte 3×1','canalé 3×1'],en:'3x1 rib',mult:'Múltiplo de 4 + 3',rev:false,tags:{fam:'tex',arr:'columns'},desc:'Columnas anchas de jersey separadas por un punto revés. Menos elástico que el 1×1, pero más plano.',pat:'CO 19 sts.\nRow 1 (RS): *k3, p1; rep from * to last 3 sts, k3.\nRow 2 (WS): *p3, k1; rep from * to last 3 sts, p3.'},
+ {id:'retorcido',tech:'knit',name:'Elástico retorcido 1×1',al:['resorte retorcido'],en:'Twisted 1x1 rib',mult:'Múltiplo de 2',rev:false,tags:{fam:'tex',arr:'columns'},desc:'Como el elástico 1×1, pero los derechos se tejen por la hebra de atrás: columnas más nítidas y firmes.',pat:'CO 16 sts.\nRow 1 (RS): *k1tbl, p1; rep from * to end.\nRow 2 (WS): *k1, p1tbl; rep from * to end.'},
+ {id:'damero',tech:'knit',name:'Punto damero',al:['punto ajedrez'],en:'Checkerboard (2x2)',mult:'Múltiplo de 4',rev:true,tags:{fam:'tex',arr:'blocks'},desc:'Cuadros pequeños de 2×2 alternando derecho y revés, como un tablero de ajedrez.',pat:'CO 16 sts.\nRows 1-2: *k2, p2; rep from * to end.\nRows 3-4: *p2, k2; rep from * to end.'},
+ {id:'franjas',tech:'knit',name:'Franjas de jersey y revés',al:['acanalado horizontal'],en:'Welt stitch',mult:'Cualquier número de puntos',rev:false,tags:{fam:'tex',arr:'rows'},desc:'Dos vueltas de jersey y dos de revés forman franjas horizontales en relieve.',pat:'CO 16 sts.\nRow 1 (RS): k to end.\nRow 2 (WS): p to end.\nRow 3: p to end.\nRow 4: k to end.'},
+ {id:'diagonal',tech:'knit',name:'Elástico diagonal',al:['canalé diagonal'],en:'Diagonal rib',mult:'Múltiplo de 4',rev:false,tags:{fam:'tex',arr:'diag'},desc:'El elástico 2×2 se desplaza un punto en cada vuelta y dibuja líneas diagonales.',pat:'CO 16 sts.\nRow 1 (RS): *k2, p2; rep from * to end.\nRow 2 (WS): k1, *p2, k2; rep from * to last 3 sts, p2, k1.\nRow 3: *p2, k2; rep from * to end.\nRow 4: p1, *k2, p2; rep from * to last 3 sts, k2, p1.'},
+ {id:'ola',tech:'knit',name:'Punto ola',al:['abanicos calados'],en:'Old shale (feather and fan)',mult:'Múltiplo de 18',rev:false,tags:{fam:'lace'},desc:'Grupos de lazadas y disminuciones hacen que el borde ondule. Clásico de chales y mantas.',pat:'CO 18 sts.\nRow 1 (RS): k to end.\nRow 2 (WS): p to end.\nRow 3: *[k2tog] 3 times, [yo, k1] 6 times, [k2tog] 3 times; rep from * to end. (18 sts)\nRow 4: k to end.'},
+ {id:'lino',tech:'knit',name:'Punto lino',al:['punto tela'],en:'Linen stitch',mult:'Múltiplo de 2',rev:false,tags:{fam:'slip'},desc:'Puntos deslizados con la hebra delante forman una superficie tupida que parece tela tejida. No se enrolla.',pat:'CO 16 sts.\nRow 1 (RS): *k1, sl1 wyif; rep from * to end.\nRow 2 (WS): *p1, sl1 wyib; rep from * to end.'},
+ {id:'sc',tech:'cro',name:'Punto bajo',al:['medio punto'],en:'Single crochet (US) · dc (UK)',mult:'Cadenetas = puntos + 1',rev:true,tags:{fam:'smooth',h:'bajo'},desc:'El punto más compacto. Tela firme y tupida, base de casi todo el crochet.',pat:'Ch 16.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (15)\nRows 2-6: ch 1 (does not count as st), sc in each st across, turn. (15)'},
+ {id:'hdc',tech:'cro',name:'Punto medio alto',al:[],en:'Half double crochet (US) · htr (UK)',mult:'Cadenetas = puntos + 2',rev:true,tags:{fam:'smooth',h:'medio'},desc:'Altura intermedia entre el bajo y el alto. Avanza rápido y queda cálido.',pat:'Ch 17.\nRow 1: hdc in 3rd ch from hook and in each ch across, turn. (15)\nRows 2-6: ch 2 (does not count as st), hdc in each st across, turn. (15)'},
+ {id:'dc',tech:'cro',name:'Punto alto',al:['vareta'],en:'Double crochet (US) · tr (UK)',mult:'Cadenetas = puntos + 3',rev:true,tags:{fam:'smooth',h:'alto'},desc:'Punto alto y abierto; la tela es más flexible y se teje rápido.',pat:'Ch 17.\nRow 1: dc in 4th ch from hook and in each ch across, turn. (14)\nRows 2-5: ch 3 (counts as dc), dc in next st and in each st across, turn. (14)'},
+ {id:'blo',tech:'cro',name:'Punto bajo por la hebra trasera',al:['acanalado de crochet'],en:'Single crochet in back loop only',mult:'Cadenetas = puntos + 1',rev:false,tags:{fam:'lines'},desc:'Al tomar solo la hebra trasera aparecen líneas horizontales en relieve, parecidas al elástico de dos agujas.',pat:'Ch 16.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (15)\nRows 2-6: ch 1 (does not count as st), sc blo in each st across, turn. (15)'},
+ {id:'grano',tech:'cro',name:'Punto grano',al:['punto bajo y alto alternado'],en:'Griddle stitch',mult:'Cadenetas pares + 1',rev:true,tags:{fam:'smooth',h:'mix'},desc:'Puntos bajos y altos alternados; cada bajo cae sobre un alto. Textura granulada y tupida.',pat:'Ch 17.\nRow 1: sc in 2nd ch from hook, *dc in next ch, sc in next ch; rep from * to last ch, dc in last ch, turn. (16)\nRows 2-6: ch 1 (does not count as st), *sc in next st, dc in next st; rep from * across, turn. (16)'},
+ {id:'conchas',tech:'cro',name:'Conchas',al:['abanicos'],en:'Shell stitch',mult:'Cadenetas: múltiplo de 6 + 2',rev:true,tags:{fam:'fans'},desc:'Grupos de 5 puntos altos en un mismo punto forman abanicos que se alternan entre hileras.',pat:'Ch 20.\nRow 1: sc in 2nd ch from hook, *sk next 2 ch, 5 dc in next ch, sk next 2 ch, sc in next ch; rep from * across, turn. (19)\nRow 2: ch 3 (counts as dc), 2 dc in first st, *sk next 2 dc, sc in next dc, sk next 2 dc, 5 dc in next sc; rep from * to last 6 sts, sk next 2 dc, sc in next dc, sk next 2 dc, 3 dc in last sc, turn. (19)\nRow 3: ch 1 (does not count as st), sc in first st, *sk next 2 dc, 5 dc in next sc, sk next 2 dc, sc in next dc; rep from * across, working last sc in top of turning ch, turn. (19)\nRows 4-5: rep rows 2-3.'},
+ {id:'pina',tech:'cro',name:'Punto piña',al:['puff'],en:'Puff stitch',mult:'Cadenetas pares',rev:false,tags:{fam:'bumps'},desc:'Varias lazadas sacadas en el mismo punto forman bolitas suaves sobre un fondo de punto bajo.',pat:'Ch 16.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (15)\nRow 2: ch 1 (does not count as st), sc in first st, *puff in next st, sc in next st; rep from * across, turn. (15)\nRow 3: ch 1 (does not count as st), sc in each st across, turn. (15)\nRows 4-7: rep rows 2-3.'},
+ {id:'puntoV',tech:'cro',name:'Punto V',al:['punto uve'],en:'V-stitch',mult:'Cadenetas: múltiplo de 3 + 1',rev:true,tags:{fam:'mesh'},desc:'Pares de puntos altos separados por una cadeneta, en forma de V. Tela ligera y calada.',pat:'Ch 16.\nRow 1: dc in 4th ch from hook, *sk next 2 ch, (dc, ch 1, dc) in next ch; rep from * to last 3 ch, sk next 2 ch, dc in last ch, turn. (11)\nRows 2-6: ch 3 (counts as dc), *sk next st, (dc, ch 1, dc) in next ch-1 sp, sk next st; rep from * to last st, dc in last st, turn. (11)'},
+ {id:'malla',tech:'cro',name:'Malla',al:['punto red','filet'],en:'Filet mesh',mult:'Cadenetas pares',rev:true,tags:{fam:'mesh'},desc:'Cuadritos de un punto alto y una cadeneta. Es la base del crochet filet, donde se rellenan cuadros para dibujar.',pat:'Ch 16.\nRow 1: dc in 6th ch from hook, *ch 1, sk next ch, dc in next ch; rep from * across, turn. (11)\nRows 2-6: ch 3 (counts as dc), *ch 1, sk next ch-1 sp, dc in next dc; rep from * across, turn. (11)'},
+ {id:'relieve',tech:'cro',name:'Elástico en relieve',al:['relieve por delante y por detrás'],en:'Post stitch rib (fpdc/bpdc)',mult:'Cadenetas: número impar',rev:false,tags:{fam:'relief'},desc:'Puntos altos tomados por delante y por detrás del poste alternados: columnas elásticas parecidas al resorte de dos agujas.',pat:'Ch 17.\nRow 1: dc in 4th ch from hook and in each ch across, turn. (14)\nRows 2-6: ch 2 (counts as dc), *fpdc around next st, bpdc around next st; rep from * to last st, dc in top of turning ch, turn. (14)'},
+ {id:'bodoque',tech:'cro',name:'Punto bodoque',al:['punto bolita'],en:'Bobble stitch',mult:'Cadenetas: múltiplo de 4 + 2',rev:false,tags:{fam:'bumps'},desc:'Bolitas firmes y bien marcadas sobre fondo de punto bajo. Se tejen por el revés para que salgan hacia el derecho.',pat:'Ch 18.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (17)\nRow 2 (WS): ch 1 (does not count as st), sc in first st, *bobble in next st, sc in next 3 sts; rep from * across, turn. (17)\nRow 3: ch 1 (does not count as st), sc in each st across, turn. (17)\nRows 4-7: rep rows 2-3.'},
+ {id:'granny',tech:'cro',name:'Granny square',al:['cuadro de abuela','cuadrado de la abuela'],en:'Granny square',mult:'4 grupos en el anillo; +1 grupo por lado en cada ronda',rev:true,tags:{fam:'round',shape:'square'},desc:'Grupos de 3 puntos altos separados por cadenetas, en rondas que crecen desde el centro. Las esquinas llevan 2 cadenetas. Muy usado para mantas, chalecos y tops por cuadros.',pat:'Rnd 1: *3 dc in mr, ch 2; rep from * 3 more times, join. (16)\nRnd 2: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1; rep from * 3 more times, join. (32)\nRnd 3: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1, sk next 3 dc, 3 dc in next ch-sp, ch 1; rep from * 3 more times, join. (48)\nRnd 4: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1, [sk next 3 dc, 3 dc in next ch-sp, ch 1] twice; rep from * 3 more times, join. (64)'},
+ {id:'circulo',tech:'cro',name:'Círculo plano en rondas',al:['base de amigurumi','círculo mágico'],en:'Flat circle in rounds',mult:'6 puntos en el anillo',rev:false,tags:{fam:'round',shape:'circle'},desc:'Seis aumentos repartidos por ronda mantienen el círculo plano. Es la base de gorros, tapetes y amigurumi.',pat:'Rnd 1: 6 sc in MR. (6)\nRnd 2: inc in each st around. (12)\nRnd 3: *sc in next st, inc in next st; rep from * around. (18)\nRnd 4: *sc in next 2 sts, inc in next st; rep from * around. (24)\nRnd 5: *sc in next 3 sts, inc in next st; rep from * around. (30)'},
+];
+
+/* ---------- Estado ---------- */
+const S = { tech:'knit', castOn:'', terms:'auto', turn:'no', text:'', cur:0, done:0, light:false, view:'analizar', amode:'tejer', name:'', prog:{ row:-1, done:{}, reps:{} } };
+const LS = 'puntada.v1';
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+if (!S.text) { S.text = DICT[3].pat; S.name = DICT[3].name; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Símbolos dos agujas ---------- */
+const KNAME = { k:'Derecho', p:'Revés', yo:'Lazada', k2tog:'2 juntos al derecho', ssk:'Deslizar, deslizar y tejer juntos', p2tog:'2 juntos al revés', ssp:'2 juntos al revés por detrás', k3tog:'3 juntos al derecho', m1l:'Aumento a la izquierda', m1r:'Aumento a la derecha', kfb:'Aumento por delante y por detrás', pfb:'Aumento al revés por delante y por detrás', sl:'Deslizar', ktbl:'Derecho retorcido', ptbl:'Revés retorcido' };
+function kSym(g, x, y, s) {
+  const c = 'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"';
+  const T = t => `<text x="${x + s / 2}" y="${y + s * .66}" text-anchor="middle" font-size="${s * .42}" fill="currentColor" font-family="system-ui">${t}</text>`;
+  switch (g) {
+    case 'k': return '';
+    case 'p': return `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s * .13}" fill="currentColor"/>`;
+    case 'yo': return `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s * .26}" ${c}/>`;
+    case 'k2tog': return `<path d="M${x + s * .22} ${y + s * .8}L${x + s * .78} ${y + s * .2}" ${c}/>`;
+    case 'ssk': return `<path d="M${x + s * .22} ${y + s * .2}L${x + s * .78} ${y + s * .8}" ${c}/>`;
+    case 'p2tog': return `<path d="M${x + s * .22} ${y + s * .8}L${x + s * .78} ${y + s * .2}" ${c}/><circle cx="${x + s * .3}" cy="${y + s * .3}" r="${s * .09}" fill="currentColor"/>`;
+    case 'ssp': return `<path d="M${x + s * .22} ${y + s * .2}L${x + s * .78} ${y + s * .8}" ${c}/><circle cx="${x + s * .7}" cy="${y + s * .3}" r="${s * .09}" fill="currentColor"/>`;
+    case 'k3tog': return `<path d="M${x + s * .2} ${y + s * .8}L${x + s * .8} ${y + s * .2}M${x + s * .5} ${y + s * .8}L${x + s * .8} ${y + s * .5}" ${c}/>`;
+    case 'm1l': return T('AI'); case 'm1r': return T('AD');
+    case 'kfb': case 'pfb': return T('A2');
+    case 'sl': return `<path d="M${x + s * .28} ${y + s * .22}L${x + s / 2} ${y + s * .8}L${x + s * .72} ${y + s * .22}" ${c}/>`;
+    case 'ktbl': return T('Q'); case 'ptbl': return T('Q·');
+  }
+  return T('?');
+}
+/* ---------- Símbolos crochet (caja w×h, base abajo) ---------- */
+const CNAME = { ch:'Cadeneta', slst:'Punto deslizado', sc:'Punto bajo', hdc:'Punto medio alto', dc:'Punto alto', tr:'Punto alto doble', puff:'Punto piña', bobble:'Punto bodoque', fpdc:'Alto en relieve por delante', bpdc:'Alto en relieve por detrás', sc2tog:'2 bajos juntos', hdc2tog:'2 medio altos juntos', dc2tog:'2 altos juntos', dec:'Disminución', blo:'Por la hebra trasera', flo:'Por la hebra delantera' };
+function cSym(g, w, h, loop) {
+  const c = 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"';
+  const L = (x1, y1, x2, y2) => `M${w * x1} ${h * y1}L${w * x2} ${h * y2}`;
+  let p = '';
+  switch (g) {
+    case 'ch': return `<ellipse cx="${w / 2}" cy="${h * .78}" rx="${w * .3}" ry="${h * .13}" ${c}/>`;
+    case 'tch': { let o = ''; const k = Math.max(1, Math.min(loop || 1, 5)); const step = h * .86 / k; for (let j = 0; j < k; j++) o += `<ellipse cx="${w / 2}" cy="${h * .95 - step * (j + .5)}" rx="${w * .17}" ry="${step * .42}" ${c}/>`; return o; }
+    case 'slst': return `<circle cx="${w / 2}" cy="${h * .8}" r="${Math.min(w, h) * .1}" fill="currentColor"/>`;
+    case 'sc': p = L(.3, .58, .7, .95) + L(.7, .58, .3, .95); break;
+    case 'hdc': p = L(.5, .95, .5, .38) + L(.26, .38, .74, .38); break;
+    case 'dc': p = L(.5, .95, .5, .08) + L(.26, .08, .74, .08) + L(.36, .6, .64, .44); break;
+    case 'tr': p = L(.5, .95, .5, .02) + L(.26, .02, .74, .02) + L(.36, .66, .64, .5) + L(.36, .44, .64, .28); break;
+    case 'puff': return `<ellipse cx="${w / 2}" cy="${h * .55}" rx="${w * .2}" ry="${h * .38}" ${c}/>` + loopArc(loop, w, h, c);
+    case 'fpdc': case 'bpdc': p = L(.5, .95, .5, .08) + L(.26, .08, .74, .08) + L(.36, .6, .64, .44) + (g === 'fpdc' ? `M${w * .5} ${h * .95}Q${w * .2} ${h * .95} ${w * .26} ${h * .78}` : `M${w * .5} ${h * .95}Q${w * .8} ${h * .95} ${w * .74} ${h * .78}`); break;
+    case 'bobble': return `<ellipse cx="${w / 2}" cy="${h * .55}" rx="${w * .2}" ry="${h * .34}" fill="currentColor"/>`;
+    case 'sc2tog': case 'dec': p = L(.2, .95, .5, .5) + L(.8, .95, .5, .5) + L(.38, .5, .62, .5); break;
+    case 'hdc2tog': p = L(.2, .95, .5, .38) + L(.8, .95, .5, .38) + L(.3, .38, .7, .38); break;
+    case 'dc2tog': p = L(.2, .95, .5, .08) + L(.8, .95, .5, .08) + L(.3, .08, .7, .08) + L(.24, .6, .4, .5) + L(.6, .5, .76, .6); break;
+    default: return `<text x="${w / 2}" y="${h * .7}" text-anchor="middle" font-size="${h * .4}" fill="currentColor">?</text>`;
+  }
+  return `<path d="${p}" ${c}/>` + loopArc(loop, w, h, c);
+}
+function loopArc(loop, w, h, c) {
+  if (loop === 'blo') return `<path d="M${w * .3} ${h * 1.02}Q${w / 2} ${h * 1.16} ${w * .7} ${h * 1.02}" ${c}/>`;
+  if (loop === 'flo') return `<path d="M${w * .3} ${h * 1.12}Q${w / 2} ${h * .98} ${w * .7} ${h * 1.12}" ${c}/>`;
+  return '';
+}
+const croGlyphs = made => { const o = []; made.forEach(m => { if (m.g === 'ch') for (let i = 0; i < m.k; i++) o.push({ g: 'ch', corner: m.k >= 2, gid: m.gid, gi: m.gi, gn: m.gn }); else if (m.g === 'tch') o.push({ g: 'tch', loop: m.k }); else o.push(m); }); return o; };
+/* ¿rondas en cuadrado? cada ronda tiene exactamente 4 cadenetas de esquina */
+const isSquare = rows => rows.length > 0 && rows.every(r => !r.errs.length && r.made.filter(m => m.g === 'ch' && m.k >= 2).length === 4);
+/* posición y giro de cada símbolo en una ronda (círculo o cuadrado) */
+function roundLayout(gl, i, square, R0, ring) {
+  const fi = fanInfo(gl); const n = gl.length; const rIn = R0 + ring * i + ring * .1;
+  let shift = 0;
+  if (square) { const idx = gl.map((m, k) => m.corner ? k : -1).filter(k => k >= 0); if (idx.length) { const firstRun = []; for (const k of idx) { if (firstRun.length && k !== firstRun[firstRun.length - 1] + 1) break; firstRun.push(k); } shift = (firstRun[0] + firstRun[firstRun.length - 1] + 1) / 2 / n; } }
+  return gl.map((m, k) => {
+    const t = ((square ? k : fi[k].c) + .5) / n - shift + 1 - Math.floor(((square ? k : fi[k].c) + .5) / n - shift + 1);
+    let px, py;
+    if (!square) { const a = -Math.PI / 2 - 2 * Math.PI * ((fi[k].c + .5) / n); px = rIn * Math.cos(a); py = rIn * Math.sin(a); }
+    else { const s = Math.floor(t * 4), u = t * 4 - s, A = rIn * .86;
+      [px, py] = s === 0 ? [A - 2 * A * u, -A] : s === 1 ? [-A, -A + 2 * A * u] : s === 2 ? [-A + 2 * A * u, A] : [A, A - 2 * A * u]; }
+    const deg = Math.atan2(py, px) * 180 / Math.PI + 90 - (square || m.g === 'ch' ? 0 : fi[k].a);
+    return { px, py, deg };
+  });
+}
+/* centro y ángulo de abanico para grupos de puntos en el mismo punto */
+function fanInfo(gl) { const info = gl.map((m, k) => ({ c: k, a: 0 })); let k = 0; while (k < gl.length) { const m = gl[k]; if (m.gid) { let e = k; while (e + 1 < gl.length && gl[e + 1].gid === m.gid) e++; const n = e - k + 1, mid = (k + e) / 2, spread = Math.min(16, 70 / n); for (let j = k; j <= e; j++) info[j] = { c: mid, a: (j - mid) * spread }; k = e + 1; } else k++; } return info; }
+
+/* ---------- Render ---------- */
+let R = null;
+function analyze() {
+  R = parsePattern(S.text, { tech: S.tech, castOn: +S.castOn || 0, terms: S.terms, turnCounts: S.turn });
+  if (S.cur >= R.rows.length) S.cur = Math.max(0, R.rows.length - 1);
+}
+function rowName(r) {
+  if (S.tech === 'cro') return r.round ? 'Ronda' : 'Hilera';
+  return r.round ? 'Vuelta (en redondo)' : 'Vuelta';
+}
+function sideText(r) {
+  if (S.tech === 'cro') return r.round ? 'Se trabaja en espiral o cerrando la ronda, siempre por el mismo lado.' : (r.n === 1 ? 'Sobre la cadeneta base.' : 'Girar la labor al empezar.');
+  if (r.round) return 'Por el derecho, en redondo.';
+  return r.ws ? 'Lado revés · se teje de izquierda a derecha en el gráfico' : 'Lado derecho · se teje de derecha a izquierda en el gráfico';
+}
+function renderAll() {
+  analyze(); save();
+  document.body.classList.toggle('light', S.light);
+  document.querySelectorAll('#tech button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tech));
+  document.querySelectorAll('.croOnly').forEach(e => e.style.display = S.tech === 'cro' ? '' : 'none');
+  document.querySelectorAll('.knitOnly').forEach(e => e.style.display = S.tech === 'knit' ? '' : 'none');
+  $('castLbl').textContent = S.tech === 'knit' ? 'Puntos montados' : 'Cadenetas base';
+  renderSummary(); renderChart(); renderFabric(); renderRows(); renderKnit(); setAMode(S.amode, true);
+}
+function renderSummary() {
+  const bad = R.rows.filter(r => r.errs.length).length, w = R.rows.filter(r => r.warns.length).length;
+  const ch = [];
+  ch.push(`<span class="chip">${R.rows.length} ${S.tech === 'cro' ? (R.round ? 'rondas' : 'hileras') : 'vueltas'}</span>`);
+  if (S.tech === 'knit') ch.push(`<span class="chip">${R.start ? 'Montaje: ' + R.start + ' puntos' : 'Sin montaje'}${R.startFrom === 'patrón' ? ' (del patrón)' : ''}</span>`);
+  else ch.push(`<span class="chip">${R.round ? 'Empieza en anillo mágico' : R.start ? 'Cadeneta base: ' + R.start + (R.startFrom === 'patrón' ? ' (del patrón)' : '') : 'Sin cadeneta base'}</span>`, `<span class="chip">Términos ${R.uk ? 'UK' : 'US'}${S.terms === 'auto' ? (R.ukDetected || R.usDetected ? ' (detectado)' : ' (supuesto)') : ''}</span>`);
+  ch.push(bad ? `<span class="chip bad">${bad} con errores</span>` : R.rows.length ? `<span class="chip ok">Conteos correctos</span>` : '');
+  if (w) ch.push(`<span class="chip warn">${w} con avisos</span>`);
+  $('summary').innerHTML = ch.join('');
+}
+function renderTrackerOld() {
+  const r = R.rows[S.cur];
+  if (!r) { $('tracker').innerHTML = '<h2>Seguimiento</h2><p class="where">Pega un patrón para empezar. También puedes cargar uno del diccionario.</p>'; return; }
+  const status = r.errs.length ? `<div class="err">${r.errs.map(esc).join('<br>')}</div>` :
+    `<div class="where">Al terminar: <b style="color:var(--txt)">${r.positions} puntos</b>${r.count != null ? ' · coincide con el patrón ✓' : ''}${r.src ? ' · repite la ' + rowName(r).toLowerCase() + ' ' + r.src : ''}</div>`;
+  $('tracker').innerHTML = `<div class="where">${esc(sideText(r))}</div>
+   <div class="big">${rowName(r)} ${r.n} <span style="font-size:18px;color:var(--mut)">de ${R.rows.length}</span></div>
+   <div class="expl">${r.expl ? esc(cap(r.expl)) + '.' : '<span class="err">No se puede explicar esta vuelta.</span>'}</div>
+   ${status}${r.warns.length ? `<div class="wrn">${r.warns.map(esc).join('<br>')}</div>` : ''}
+   <div class="nav" style="margin-top:14px">
+    <button class="btn sec" id="prev">← Anterior</button><button class="btn" id="next">Siguiente →</button>
+    <div class="counter">Tejidas <button id="dminus" aria-label="Restar">−</button><b>${S.done}</b><button id="dplus" aria-label="Sumar">+</button></div>
+   </div>`;
+  $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+  $('dminus').onclick = () => { S.done = Math.max(0, S.done - 1); renderAll(); };
+  $('dplus').onclick = () => { S.done++; renderAll(); };
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function go(d) {
+  const n = R.rows.length; if (!n) return;
+  if (d > 0) S.done++; else S.done = Math.max(0, S.done - 1);
+  S.cur = (S.cur + d + n) % n; S.prog = { row: S.cur, done: {}, reps: {} }; renderAll(); if (S.amode === 'tejer') window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderRows() {
+  $('rows').innerHTML = R.rows.map((r, i) => `<li class="${i === S.cur ? 'cur' : ''}" data-i="${i}">
+    <div class="n">${r.n}<small>${S.tech === 'knit' ? (r.round ? 'redondo' : r.ws ? 'revés' : 'derecho') : (r.round ? 'ronda' : 'hilera')}</small></div>
+    <div>${r.errs.length ? `<span class="err">${r.errs.map(esc).join(' ')}</span>` : esc(cap(r.expl)) + '.'}${r.warns.length ? `<div class="wrn">${r.warns.map(esc).join(' ')}</div>` : ''}<div class="raw">${esc(r.raw)}</div></div>
+    <div class="cnt">${r.errs.length ? '' : r.positions + ' p.'}</div></li>`).join('');
+  $('rows').querySelectorAll('li').forEach(li => li.onclick = () => { S.cur = +li.dataset.i; S.prog = { row: S.cur, done: {}, reps: {} }; renderAll(); });
+}
+function renderChart() {
+  const rows = R.rows; const used = new Set();
+  if (!rows.length) { $('chart').innerHTML = ''; $('legend').innerHTML = ''; return; }
+  let svg = '';
+  if (S.tech === 'knit') {
+    $('chartTitle').textContent = 'Gráfico (visto por el derecho, vuelta 1 abajo)';
+    const maxW = Math.max(...rows.map(r => r.rsView ? r.rsView.length : r.avail), 1);
+    const s = Math.max(14, Math.min(28, Math.floor(620 / maxW))); const lab = 30, H = rows.length * s;
+    svg = `<svg width="${maxW * s + lab * 2}" height="${H + 4}" style="display:block;color:var(--txt)">`;
+    rows.forEach((r, i) => {
+      const y = (rows.length - 1 - i) * s + 2; const w = r.rsView ? r.rsView.length : r.avail; const off = Math.floor((maxW - w) / 2);
+      const cur = i === S.cur;
+      svg += `<text x="${r.ws ? lab - 8 : lab + maxW * s + 8}" y="${y + s * .68}" font-size="12" text-anchor="${r.ws ? 'end' : 'start'}" fill="${cur ? 'var(--acc)' : 'var(--mut)'}" font-weight="${cur ? 700 : 400}">${r.n}</text>`;
+      for (let k = 0; k < w; k++) {
+        const x = lab + (off + k) * s; const g = r.rsView ? r.rsView[k] : null; if (g) used.add(g);
+        svg += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${g ? 'var(--cell)' : 'color-mix(in srgb,var(--bad) 30%,transparent)'}" stroke="var(--line)" stroke-width="1"/>` + (g ? kSym(g, x, y, s) : '');
+      }
+      if (cur) svg += `<rect class="currow" x="${lab + off * s}" y="${y}" width="${w * s}" height="${s}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+    });
+    svg += '</svg>';
+    $('legend').innerHTML = [...used].map(g => `<span><svg width="20" height="20" style="color:var(--txt)"><rect x="1" y="1" width="18" height="18" fill="var(--cell)" stroke="var(--line)"/>${kSym(g, 1, 1, 18)}</svg>${KNAME[g] || g}</span>`).join('');
+  } else if (R.round) {
+    const SQ = isSquare(rows);
+    $('chartTitle').textContent = SQ ? 'Gráfico en cuadrado (ronda 1 en el centro)' : 'Gráfico circular (ronda 1 en el centro)';
+    const ring = SQ ? 40 : 34, R0 = 16, size = 2 * (R0 + ring * rows.length) + 20, cx = size / 2;
+    svg = `<svg width="${size}" height="${size}" style="display:block;margin:auto;color:var(--txt)"><circle cx="${cx}" cy="${cx}" r="${R0 * .55}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+    rows.forEach((r, i) => {
+      const gl = r.errs.length ? [] : croGlyphs(r.made); const rad = R0 + ring * (i + .5); const cur = i === S.cur;
+      { const rr = R0 + ring * (i + 1); svg += SQ ? `<rect x="${cx - rr * .86}" y="${cx - rr * .86}" width="${rr * 1.72}" height="${rr * 1.72}" fill="none" stroke="${cur ? 'var(--acc)' : 'var(--line)'}" stroke-width="${cur ? 2 : 1}"/>` : `<circle cx="${cx}" cy="${cx}" r="${rr}" fill="none" stroke="${cur ? 'var(--acc)' : 'var(--line)'}" stroke-width="${cur ? 2 : 1}"/>`; }
+      const gw = Math.min(22, 2 * Math.PI * rad / Math.max(gl.length, 1) * .9), gh = ring * .8; const lay = roundLayout(gl, i, SQ, R0, ring);
+      gl.forEach((m, k) => {
+        used.add(m.g); if (m.loop) used.add(m.loop);
+        svg += `<g transform="translate(${(cx + lay[k].px).toFixed(1)} ${(cx + lay[k].py).toFixed(1)}) rotate(${lay[k].deg.toFixed(1)}) translate(${-gw / 2} ${-gh})" style="color:${cur ? 'var(--acc)' : 'var(--txt)'}">${cSym(m.g, gw, gh, m.loop)}</g>`;
+      });
+      svg += `<text x="${cx + 3}" y="${cx - (R0 + ring * (i + 1)) * (SQ ? .86 : 1) + 12}" font-size="11" fill="var(--mut)">${r.n}</text>`;
+    });
+    svg += '</svg>';
+  } else {
+    $('chartTitle').textContent = 'Gráfico de símbolos (hilera 1 abajo)';
+    const gls = rows.map(r => r.errs.length ? null : croGlyphs(r.made)); const maxG = Math.max(...gls.map(g => g ? g.length : r0(rows)), 1);
+    const w = Math.max(14, Math.min(24, Math.floor(620 / maxG))), h = w * 1.5, lab = 34, base = 16;
+    const H = rows.length * h + base + 6;
+    svg = `<svg width="${maxG * w + lab * 2}" height="${H}" style="display:block;color:var(--txt)">`;
+    // cadeneta base
+    if (R.start) for (let k = 0; k < Math.min(R.start, maxG + 3); k++) svg += `<g transform="translate(${lab + (maxG - Math.min(R.start, maxG)) / 2 * w + k * w} ${H - base - 4})">${cSym('ch', w, base)}</g>`;
+    rows.forEach((r, i) => {
+      const y = H - base - 6 - (i + 1) * h; const gl = gls[i]; const cur = i === S.cur; const rtl = r.n % 2 === 1;
+      svg += `<text x="${rtl ? lab + maxG * w + 6 : lab - 6}" y="${y + h * .7}" font-size="12" text-anchor="${rtl ? 'start' : 'end'}" fill="${cur ? 'var(--acc)' : 'var(--mut)'}" font-weight="${cur ? 700 : 400}">${r.n}</text>`;
+      if (!gl) { svg += `<rect x="${lab}" y="${y}" width="${maxG * w}" height="${h}" fill="color-mix(in srgb,var(--bad) 25%,transparent)"/>`; return; }
+      const off = (maxG - gl.length) / 2; const fi = fanInfo(gl);
+      gl.forEach((m, k) => {
+        used.add(m.g === 'tch' ? 'ch' : m.g); if (m.loop && m.g !== 'tch') used.add(m.loop);
+        const col = rtl ? off + gl.length - 1 - fi[k].c : off + fi[k].c; const ang = rtl ? -fi[k].a : fi[k].a;
+        svg += `<g transform="translate(${(lab + (col + .5) * w).toFixed(1)} ${y + h}) rotate(${ang.toFixed(1)}) translate(${-w / 2} ${-h})" style="color:${cur ? 'var(--acc)' : 'var(--txt)'}">${cSym(m.g, w, h, m.loop)}</g>`;
+      });
+ if (cur) svg += `<rect class="currow" x="${lab + off * w - 2}" y="${y - 2}" width="${gl.length * w + 4}" height="${h + 4}" rx="6" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    });
+    svg += '</svg>';
+  }
+  $('chart').innerHTML = svg;
+  if (S.tech === 'cro') $('legend').innerHTML = [...used].map(g => `<span><svg width="22" height="26" style="color:var(--txt)"><g transform="translate(1 0)">${g === 'blo' || g === 'flo' ? cSym('sc', 20, 22, g) : cSym(g, 20, 24)}</g></svg>${CNAME[g] || g}</span>`).join('') + (R.round ? '<span style="color:var(--mut)">Las rondas se leen en sentido antihorario desde arriba.</span>' : '<span style="color:var(--mut)">Las hileras impares se leen de derecha a izquierda.</span>');
+}
+const r0 = rows => Math.max(...rows.map(r => r.avail || 0));
+function renderFabric() {
+  if (S.tech !== 'knit') return;
+  const rows = R.rows.filter(r => r.rsView); if (!rows.length) { $('fabric').innerHTML = '<span class="where">Sin vueltas válidas.</span>'; return; }
+  const reps = Math.max(1, Math.ceil(16 / R.rows.length)); const H = R.rows.length * reps;
+  const maxW = Math.max(...rows.map(r => r.rsView.length)); const w = Math.max(9, Math.min(16, Math.floor(620 / maxW))), h = w * .8;
+  let svg = `<svg width="${maxW * w + 4}" height="${H * h + 8}" style="display:block">`;
+  const Y = 'var(--yarn)', Y2 = 'var(--yarn2)';
+  for (let rr = 0; rr < H; rr++) {
+    const r = R.rows[rr % R.rows.length]; const y = (H - 1 - rr) * h + 3;
+    if (!r.rsView) { svg += `<rect x="2" y="${y}" width="${maxW * w}" height="${h}" fill="color-mix(in srgb,var(--bad) 30%,transparent)"/>`; continue; }
+    const off = Math.floor((maxW - r.rsView.length) / 2);
+    r.rsView.forEach((g, k) => {
+      const x = (off + k) * w + 2; const sw = w * .2;
+      const V = (lx, rx, col) => `<path d="M${x + w * lx} ${y + 1}L${x + w / 2} ${y + h + 1}L${x + w * rx} ${y + 1}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (g === 'p' || g === 'ptbl') svg += `<ellipse cx="${x + w / 2}" cy="${y + h / 2 + 1}" rx="${w * .4}" ry="${h * .24}" fill="none" stroke="${Y2}" stroke-width="${sw * .9}"/>`;
+      else if (g === 'yo') svg += `<circle cx="${x + w / 2}" cy="${y + h / 2 + 1}" r="${w * .24}" fill="none" stroke="${Y2}" stroke-width="${sw * .6}"/>`;
+      else if (g === 'k2tog' || g === 'p2tog' || g === 'k3tog') svg += V(.3, .95, Y2);
+      else if (g === 'ssk' || g === 'ssp') svg += V(.05, .7, Y2);
+      else svg += V(.12, .88, Y);
+    });
+  }
+  $('fabric').innerHTML = svg + '</svg>';
+}
+
+/* ---------- Diccionario ---------- */
+let DT = 'all';
+function thumb(e) {
+  const r = parsePattern(e.pat, { tech: e.tech, terms: 'auto', turnCounts: 'no' });
+  if (e.tech === 'knit') {
+    const rows = r.rows.filter(x => x.rsView); if (!rows.length) return '';
+    const H = Math.max(8, rows.length * Math.ceil(8 / rows.length)), n = rows[0].rsView.length, w = 11, h = 9;
+    let s = `<svg width="${n * w}" height="${H * h + 2}">`;
+    for (let rr = 0; rr < H; rr++) { const row = rows[rr % rows.length]; const y = (H - 1 - rr) * h + 1;
+      row.rsView.forEach((g, k) => { const x = k * w;
+        s += g === 'p' ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .38}" ry="${h * .22}" fill="none" stroke="var(--yarn2)" stroke-width="2"/>` : g === 'yo' ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="2.6" fill="none" stroke="var(--yarn2)" stroke-width="1.5"/>` : `<path d="M${x + 1.5} ${y}L${x + w / 2} ${y + h}L${x + w - 1.5} ${y}" fill="none" stroke="var(--yarn)" stroke-width="2.2" stroke-linecap="round"/>`; }); }
+    return s + '</svg>';
+  }
+  const rows = r.rows.filter(x => !x.errs.length).slice(0, 4);
+  if (r.round) {
+    const ring = 16, R0 = 8, size = 2 * (R0 + ring * rows.length) + 4, cx = size / 2; let s = `<svg width="${size}" height="${size}" style="color:var(--txt)">`;
+    const SQ = isSquare(rows);
+    rows.forEach((x, i) => { const gl = croGlyphs(x.made); const lay = roundLayout(gl, i, SQ, R0, ring);
+      gl.forEach((m, k) => { s += `<g transform="translate(${(cx + lay[k].px).toFixed(1)} ${(cx + lay[k].py).toFixed(1)}) rotate(${lay[k].deg.toFixed(1)}) translate(-4 -12)">${cSym(m.g, 8, 12)}</g>`; }); });
+    return s + '</svg>';
+  }
+  const gls = rows.map(x => croGlyphs(x.made)); const n = Math.max(...gls.map(g => g.length)); const w = 12, h = 18;
+  let s = `<svg width="${n * w}" height="${rows.length * h + 4}" style="color:var(--txt)">`;
+  gls.forEach((gl, i) => { const y = (rows.length - 1 - i) * h; const off = (n - gl.length) / 2; const fi = fanInfo(gl); gl.forEach((m, k) => { s += `<g transform="translate(${((off + fi[k].c + .5) * w).toFixed(1)} ${y + h}) rotate(${fi[k].a.toFixed(1)}) translate(${-w / 2} ${-h})">${cSym(m.g, w, h, m.loop)}</g>`; }); });
+  return s + '</svg>';
+}
+function renderDict() {
+  const q = ($('q').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  document.querySelectorAll('#dtech button').forEach(b => b.classList.toggle('on', b.dataset.t === DT));
+  const list = DICT.filter(e => (DT === 'all' || e.tech === DT) && (!q || norm([e.name, ...e.al, e.en].join(' ')).includes(q)));
+  $('cards').innerHTML = list.map(e => `<div class="st"><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4>
+    <div class="al">${e.al.length ? 'También: ' + esc(e.al.join(', ')) + ' · ' : ''}${esc(e.en)}</div>
+    <div class="meta"><span class="chip">${e.tech === 'knit' ? 'Dos agujas' : 'Crochet'}</span><span class="chip">${esc(e.mult)}</span><span class="chip">${e.rev ? 'Reversible' : 'No reversible'}</span></div>
+    <p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`).join('') || '<p class="where">No hay puntos con ese nombre.</p>';
+  $('cards').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id));
+}
+function loadEntry(id) {
+  const e = DICT.find(x => x.id === id); Object.assign(S, { tech: e.tech, text: e.pat, castOn: '', cur: 0, done: 0, name: e.name, amode: 'tejer', prog: { row: 0, done: {}, reps: {} } });
+  $('txt').value = e.pat; $('castOn').value = ''; setView('analizar'); renderAll(); window.scrollTo(0, 0);
+}
+
+/* ---------- Identificador guiado ---------- */
+const W = { tech: null, path: [] };
+const WZ = {
+  start: { q: '¿Cómo se ve la tela?', help: 'Mira la cara de la tela con buena luz.', opts: [
+    { t: 'Columnas de V entrelazadas', s: 'Como un suéter industrial: pequeñas V apiladas en columnas.', go: 'k1', set: 'knit' },
+    { t: 'Puntos como postes con un nudo arriba', s: 'El borde de cada hilera parece una cadeneta acostada.', go: 'c1', set: 'cro' }] },
+  k1: { q: '¿Hay agujeros regulares?', opts: [{ t: 'Sí, agujeros en filas o dibujos', go: 'r:lace' }, { t: 'No', go: 'k2' }] },
+  k2: { q: '¿Hay columnas que se cruzan, como trenzas?', opts: [{ t: 'Sí', go: 'v2:Ochos y trenzas llegan en la versión 2.' }, { t: 'No', go: 'k3' }] },
+  k3: { q: '¿Hay más de un color en la misma vuelta?', opts: [{ t: 'Sí', go: 'v2:El jacquard y los trabajos de color están fuera del alcance de esta versión.' }, { t: 'No', go: 'k3b' }] },
+  k3b: { q: '¿Hay puntos alargados que forman una superficie tupida, como tela tejida?', opts: [{ t: 'Sí', go: 'r:fam=slip' }, { t: 'No', go: 'k4' }] },
+  k4: { q: '¿Cómo se reparten los nudos (los puntos revés)?', help: 'Los nudos son las pequeñas bolitas horizontales; las V son los puntos derecho.', opts: [
+    { t: 'No hay nudos: solo V', go: 'r:arr=smooth' }, { t: 'Columnas verticales de V y de nudos', go: 'r:arr=columns' },
+    { t: 'Franjas horizontales de nudos', go: 'r:arr=rows' }, { t: 'Alternados punto a punto, como un granulado', go: 'r:arr=alt' },
+    { t: 'Bloques o cuadros', go: 'r:arr=blocks' }, { t: 'Líneas diagonales', go: 'r:arr=diag' }, { t: 'Solo nudos, sin V', go: 'r:arr=bumps' }] },
+  c1: { q: '¿Se trabajó en rondas desde el centro?', opts: [{ t: 'Sí, crece desde el centro', go: 'cR' }, { t: 'No, en hileras', go: 'c2' }] },
+  cR: { q: '¿Qué forma tiene el motivo?', help: 'Mira si hay huecos pequeños y regulares entre grupos de puntos.', opts: [
+    { t: 'Cuadrado, con grupos de puntos separados por huecos', s: 'Las esquinas tienen un hueco más grande.', go: 'r:shape=square' },
+    { t: 'Círculo macizo, sin huecos', go: 'r:shape=circle' }] },
+  c2: { q: '¿Hay huecos regulares hechos con cadenetas?', opts: [{ t: 'Sí, una malla o calado', go: 'r:fam=mesh' }, { t: 'No', go: 'c3' }] },
+  c3: { q: '¿Hay grupos de puntos en abanico que salen del mismo punto?', opts: [{ t: 'Sí', go: 'r:fam=fans' }, { t: 'No', go: 'c4' }] },
+  c4: { q: '¿Hay bolitas o relieves abultados?', opts: [{ t: 'Sí', go: 'cB' }, { t: 'No', go: 'c5' }] },
+  cB: { q: '¿Cómo son los relieves?', opts: [{ t: 'Bolitas sueltas sobre un fondo liso', go: 'r:fam=bumps' }, { t: 'Columnas verticales en relieve, como un resorte', go: 'r:fam=relief' }] },
+  c5: { q: '¿Hay líneas horizontales marcadas entre las hileras?', opts: [{ t: 'Sí', go: 'r:fam=lines' }, { t: 'No', go: 'c6' }] },
+  c6: { q: '¿Qué altura tienen los puntos?', help: 'Compara con el ancho: el punto bajo es casi cuadrado y el alto mide unas tres veces su ancho.', opts: [
+    { t: 'Bajos y apretados', go: 'r:h=bajo' }, { t: 'Medianos', go: 'r:h=medio' }, { t: 'Altos y abiertos', go: 'r:h=alto' }, { t: 'Se alternan altos y bajos', go: 'r:h=mix' }] },
+};
+function renderWiz(step) {
+  step = step || 'start';
+  if (step.startsWith('v2:')) { $('wiz').innerHTML = trail() + `<p class="q">Esta familia todavía no está</p><p class="qhelp">${esc(step.slice(3))}</p><button class="btn sec" id="wback">← Volver</button> <button class="btn" id="wre">Empezar de nuevo</button>`; bindWiz(); return; }
+  if (step.startsWith('r:')) {
+    const crit = step.slice(2); let list;
+    if (crit === 'lace') list = DICT.filter(e => e.tech === 'knit' && e.tags.fam === 'lace');
+    else { const [k, v] = crit.split('='); list = DICT.filter(e => e.tech === W.tech && e.tags[k] === v); }
+    $('wiz').innerHTML = trail() + `<p class="q">${list.length ? 'Puede ser…' : 'No encuentro coincidencias'}</p><p class="qhelp">${list.length ? 'Compara la miniatura con tu tela y ábrela en el analizador para ver cómo tejerla.' : 'El diccionario de esta versión es pequeño. Prueba otra respuesta.'}</p>
+      <div class="cards">${list.map(e => `<div class="st"><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><div class="al">${esc(e.en)}</div><p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`).join('')}</div>
+      <p style="margin-top:16px"><button class="btn sec" id="wback">← Volver</button> <button class="btn sec" id="wre">Empezar de nuevo</button></p>`;
+    $('wiz').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id)); bindWiz(); return;
+  }
+  const Q = WZ[step];
+  $('wiz').innerHTML = trail() + `<p class="q">${esc(Q.q)}</p>${Q.help ? `<p class="qhelp">${esc(Q.help)}</p>` : '<p class="qhelp"></p>'}
+    <div class="opts">${Q.opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${esc(o.t)}</b>${o.s ? `<span>${esc(o.s)}</span>` : ''}</button>`).join('')}</div>
+    ${W.path.length ? '<p style="margin-top:16px"><button class="btn sec" id="wback">← Volver</button></p>' : ''}`;
+  $('wiz').querySelectorAll('.opt').forEach(b => b.onclick = () => { const o = Q.opts[+b.dataset.i]; if (o.set) W.tech = o.set; W.path.push({ step, ans: o.t }); renderWiz(o.go); });
+  bindWiz();
+}
+function trail() { return W.path.length ? `<div class="trail">${W.path.map(p => esc(p.ans)).join(' → ')}</div>` : '<div class="trail">Identificador guiado · responde lo que ves</div>'; }
+function bindWiz() {
+  const b = $('wback'); if (b) b.onclick = () => { const p = W.path.pop(); if (!W.path.length) W.tech = null; renderWiz(p ? p.step : 'start'); };
+  const r = $('wre'); if (r) r.onclick = () => { W.path = []; W.tech = null; renderWiz('start'); };
+}
+
+
+/* ---------- Modo tejer ---------- */
+function setAMode(m, quiet) {
+  S.amode = m; document.querySelectorAll('#amode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('knitView').style.display = m === 'tejer' ? '' : 'none'; $('editView').style.display = m === 'editar' ? '' : 'none';
+  if (!quiet) { save(); renderAll(); window.scrollTo(0, 0); }
+}
+document.querySelectorAll('#amode button').forEach(b => b.onclick = () => setAMode(b.dataset.m));
+function leafPaths(steps, pre) { const o = []; steps.forEach((s, i) => { const p = pre + i; if (s.rep != null) o.push(...leafPaths(s.steps, p + '.').map(x => [x[0], p])); else o.push([p, null]); }); return o; }
+function stepDone(s, p) { return s.rep != null ? (S.prog.reps[p] || 0) >= s.rep : !!S.prog.done[p]; }
+function stepsHTML(steps, pre, nextP) {
+  return steps.map((s, i) => { const p = pre + i;
+    if (s.rep != null) { const k = S.prog.reps[p] || 0, dn = k >= s.rep;
+      return `<li class="rep ${dn ? 'done' : ''}"><div class="rep-h"><b>Repetir ${s.rep} ${s.rep === 1 ? 'vez' : 'veces'}</b><span class="where">${esc(s.tail)}</span>
+        <span class="n">${Math.min(k, s.rep)} / ${s.rep}</span><button class="sec" data-minus="${p}" aria-label="Restar repetición">−</button><button data-plus="${p}" aria-label="Sumar repetición">+</button></div>
+        <ol class="steps">${stepsHTML(s.steps, p + '.', dn ? null : nextP)}</ol></li>`; }
+    const dn = !!S.prog.done[p];
+    return `<li class="step ${dn ? 'done' : ''} ${p === nextP ? 'next' : ''}" data-p="${p}"><span class="ck">${dn ? '✓' : ''}</span><span class="tx">${esc(s.t)}</span></li>`;
+  }).join('');
+}
+function renderKnit() {
+  const r = R.rows[S.cur];
+  $('kvName').textContent = S.name || 'Mi patrón';
+  if (!r) { $('kvRow').textContent = 'Sin patrón'; $('kvSide').textContent = ''; $('kvSteps').innerHTML = ''; $('kvMsg').innerHTML = '<p class="where">Abre un punto del diccionario o pega un patrón en «Editar patrón».</p>'; $('kvChart').innerHTML = ''; return; }
+  if (S.prog.row !== S.cur) S.prog = { row: S.cur, done: {}, reps: {} };
+  $('kvRow').innerHTML = `${rowName(r)} ${r.n} <small>de ${R.rows.length}</small>`;
+  $('kvSide').textContent = sideText(r) + (r.src ? ` · igual que la ${rowName(r).toLowerCase()} ${r.src}` : '');
+  if (r.errs.length) { $('kvSteps').innerHTML = ''; $('kvMsg').innerHTML = `<div class="card"><p class="err">${r.errs.map(esc).join('<br>')}</p><button class="btn sec" id="kvFix">Revisar en «Editar patrón»</button></div>`; $('kvFix').onclick = () => setAMode('editar'); }
+  else {
+    const leaves = leafPaths(r.steps, ''); const reps = {}; r.steps.forEach((s, i) => { if (s.rep != null) reps[i] = s; });
+    let nextP = null; for (const [p, parent] of leaves) { const rs = parent != null ? r.steps[+parent] : null; if (rs && (S.prog.reps[parent] || 0) >= rs.rep) continue; if (!S.prog.done[p]) { nextP = p; break; } }
+    $('kvSteps').innerHTML = stepsHTML(r.steps, '', nextP);
+    $('kvMsg').innerHTML = r.warns.length ? `<p class="wrn">${r.warns.map(esc).join('<br>')}</p>` : '';
+  }
+  const top = r.steps.length, dn = r.steps.filter((s, i) => stepDone(s, String(i))).length; const all = top && dn === top;
+  $('kvBar').style.width = (top ? dn / top * 100 : 0) + '%';
+  $('kvNext').innerHTML = all ? 'Terminada · siguiente →' : 'Siguiente <span class="lg">vuelta</span> →';
+  $('kvCount').innerHTML = r.errs.length ? '' : `Al terminar: <b style="color:var(--txt)">${r.positions} puntos</b>${r.count != null ? ' · coincide con el patrón ✓' : ''}`;
+  $('kvDone').textContent = S.done;
+  $('kvChart').innerHTML = $('chart').innerHTML;
+  const c = $('kvChart'), cr = c.querySelector('.currow');
+  if (cr) { const bb = cr.getBBox(); c.scrollTop = Math.max(0, bb.y + 10 - c.clientHeight / 2 + bb.height / 2); c.scrollLeft = Math.max(0, bb.x + bb.width / 2 - c.clientWidth / 2); }
+  else { const svg = c.querySelector('svg'); if (svg) c.scrollTop = c.scrollHeight; }
+}
+let swiped = false;
+$('kvSteps').onclick = e => {
+  if (swiped) { swiped = false; return; }
+  const plus = e.target.closest('[data-plus]'), minus = e.target.closest('[data-minus]'), st = e.target.closest('.step');
+  if (plus) { const p = plus.dataset.plus; S.prog.reps[p] = (S.prog.reps[p] || 0) + 1; Object.keys(S.prog.done).forEach(k => { if (k.startsWith(p + '.')) delete S.prog.done[k]; }); }
+  else if (minus) { const p = minus.dataset.minus; S.prog.reps[p] = Math.max(0, (S.prog.reps[p] || 0) - 1); }
+  else if (st) { const p = st.dataset.p; S.prog.done[p] = !S.prog.done[p];
+    // al completar el último paso de una repetición, suma una vuelta de esa repetición
+    const parent = p.includes('.') ? p.split('.')[0] : null; const r = R.rows[S.cur];
+    if (parent != null && S.prog.done[p]) { const rs = r.steps[+parent]; const kids = rs.steps.map((_, i) => parent + '.' + i).filter(q => rs.steps[+q.split('.')[1]].rep == null);
+      if (kids.every(q => S.prog.done[q])) { S.prog.reps[parent] = (S.prog.reps[parent] || 0) + 1; kids.forEach(q => delete S.prog.done[q]); } } }
+  else return;
+  save(); renderKnit();
+};
+{ let sx = 0, sy = 0; const el = document.querySelector('.kv-main');
+  el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  el.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 90 && Math.abs(dy) < 60 && !e.target.closest('.kv-chart')) { swiped = true; go(dx < 0 ? 1 : -1); setTimeout(() => { swiped = false; }, 400); } }); }
+$('kvPrev').onclick = () => go(-1); $('kvNext').onclick = () => go(1);
+$('kvMinus').onclick = () => { S.done = Math.max(0, S.done - 1); save(); renderKnit(); };
+$('kvPlus').onclick = () => { S.done++; save(); renderKnit(); };
+{ let wl = null; const btn = $('wake');
+  const set = (on, txt) => { btn.textContent = txt || (on ? 'Pantalla encendida: sí' : 'Pantalla encendida: no'); btn.setAttribute('aria-pressed', on); btn.style.borderColor = on ? 'var(--acc)' : ''; };
+  const req = async () => { try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { if (wl) set(false); }); set(true); } catch (e) { wl = null; set(false, 'No disponible aquí'); } };
+  btn.onclick = async () => { if (wl) { const w = wl; wl = null; await w.release(); set(false); } else await req(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && btn.getAttribute('aria-pressed') === 'true' && !wl) req(); });
+  if (!('wakeLock' in navigator)) set(false, 'Pantalla: no disponible'); }
+
+/* ---------- Vistas y eventos ---------- */
+function setView(v) {
+  S.view = v; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); save();
+  if (v === 'diccionario') renderDict(); if (v === 'identificar') renderWiz(W.path.length ? null : 'start');
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('#tech button').forEach(b => b.onclick = () => { S.tech = b.dataset.t; S.cur = 0; renderAll(); });
+document.querySelectorAll('#dtech button').forEach(b => b.onclick = () => { DT = b.dataset.t; renderDict(); });
+$('q').oninput = renderDict;
+$('theme').onclick = () => { S.light = !S.light; renderAll(); if (S.view === 'diccionario') renderDict(); };
+let tmr; $('txt').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { S.text = $('txt').value; S.name = ''; renderAll(); }, 250); };
+$('castOn').oninput = () => { S.castOn = $('castOn').value; renderAll(); };
+$('terms').onchange = () => { S.terms = $('terms').value; renderAll(); };
+$('turn').onchange = () => { S.turn = $('turn').value; renderAll(); };
+$('print').onclick = () => window.print();
+const projJSON = () => JSON.stringify({ app: 'puntada', v: 1, tech: S.tech, castOn: S.castOn, terms: S.terms, turn: S.turn, text: S.text, cur: S.cur, done: S.done }, null, 2);
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(projJSON()); $('copy').textContent = 'Copiado'; } catch (e) { $('copy').textContent = 'No se pudo copiar'; } setTimeout(() => { $('copy').textContent = 'Copiar proyecto'; }, 1800); };
+$('save').onclick = () => {
+  const blob = new Blob([projJSON()], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'proyecto-puntada.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('open').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { const d = JSON.parse(rd.result); ['tech', 'castOn', 'terms', 'turn', 'text', 'cur', 'done'].forEach(k => { if (d[k] != null) S[k] = d[k]; }); syncInputs(); renderAll(); } catch (e) { $('summary').insertAdjacentHTML('afterbegin', '<span class="chip bad">No se pudo leer el proyecto</span>'); } };
+  rd.readAsText(f);
+};
+document.addEventListener('keydown', e => { if (S.view !== 'analizar' || /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+function syncInputs() { $('txt').value = S.text; $('castOn').value = S.castOn; $('terms').value = S.terms; $('turn').value = S.turn; }
+let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+if (framed) { $('save').style.display = 'none'; $('print').style.display = 'none'; $('open').closest('label').title = 'Abre un proyecto guardado'; }
+syncInputs(); renderAll(); setView(S.view || 'analizar');
+
+</script>
+<script>
+/* ---------- Reconocimiento por foto, sin IA: visión por computador clásica ---------- */
+const PH = { img: null, crop: null, drag: null, tech: 'cro', disp: 1, res: null };
+
+function phRegion(maxSide) {
+  const img = PH.img; let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (PH.crop) { sx = PH.crop.x; sy = PH.crop.y; sw = PH.crop.w; sh = PH.crop.h; }
+  const k = Math.min(1, maxSide / Math.max(sw, sh)); const w = Math.max(16, Math.round(sw * k)), h = Math.max(16, Math.round(sh * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data; const R = new Float32Array(w * h), G = new Float32Array(w * h), B = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { R[i] = d[4 * i]; G[i] = d[4 * i + 1]; B[i] = d[4 * i + 2]; }
+  return { w, h, R, G, B, k: w / sw, canvas: c };
+}
+function boxBlur(a, w, h, r) {
+  const t = new Float32Array(w * h), o = new Float32Array(w * h), p = new Float64Array(Math.max(w, h) + 1);
+  for (let y = 0; y < h; y++) { p[0] = 0; for (let x = 0; x < w; x++) p[x + 1] = p[x] + a[y * w + x];
+    for (let x = 0; x < w; x++) { const lo = Math.max(0, x - r), hi = Math.min(w, x + r + 1); t[y * w + x] = (p[hi] - p[lo]) / (hi - lo); } }
+  for (let x = 0; x < w; x++) { p[0] = 0; for (let y = 0; y < h; y++) p[y + 1] = p[y] + t[y * w + x];
+    for (let y = 0; y < h; y++) { const lo = Math.max(0, y - r), hi = Math.min(h, y + r + 1); o[y * w + x] = (p[hi] - p[lo]) / (hi - lo); } }
+  return o;
+}
+const blur2 = (a, w, h, r) => boxBlur(boxBlur(a, w, h, r), w, h, r);
+const grayOf = g => { const L = new Float32Array(g.w * g.h); for (let i = 0; i < L.length; i++) L[i] = .299 * g.R[i] + .587 * g.G[i] + .114 * g.B[i]; return L; };
+function pct(a, q) { const s = []; for (let i = 0; i < a.length; i += 3) s.push(a[i]); s.sort((x, y) => x - y); return s[Math.floor(q * (s.length - 1))]; }
+
+/* 1. Simetría de color alrededor de un centro (180° y 90°) */
+function symmetry(g) {
+  const { w, h } = g; const ch = [g.R, g.G, g.B].map(c => { const b = blur2(c, w, h, 1); let m = 0, v = 0; for (const x of b) m += x; m /= b.length; for (const x of b) v += (x - m) ** 2; const sd = Math.sqrt(v / b.length) || 1; return b.map(x => (x - m) / sd); });
+  const r = Math.max(8, Math.round(.2 * Math.min(w, h)));
+  const score = (cx, cy, mode) => {
+    let tot = 0;
+    for (const c of ch) { let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, n = 0;
+      for (let dy = -r; dy < r; dy += 2) for (let dx = -r; dx < r; dx += 2) {
+        const x1 = cx + dx, y1 = cy + dy, x2 = mode === 180 ? cx - dx : cx - dy, y2 = mode === 180 ? cy - dy : cy + dx;
+        if (x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue;
+        const A = c[y1 * w + x1], B = c[y2 * w + x2]; sa += A; sb += B; saa += A * A; sbb += B * B; sab += A * B; n++; }
+      const cov = sab / n - sa / n * sb / n, va = saa / n - (sa / n) ** 2, vb = sbb / n - (sb / n) ** 2; tot += cov / Math.sqrt(va * vb + 1e-9); }
+    return tot / ch.length;
+  };
+  let best = [-2, 0, 0];
+  for (let cy = r; cy < h - r; cy += 4) for (let cx = r; cx < w - r; cx += 4) { const s = score(cx, cy, 180); if (s > best[0]) best = [s, cx, cy]; }
+  const [, bx, by] = best;
+  for (let cy = by - 3; cy <= by + 3; cy++) for (let cx = bx - 3; cx <= bx + 3; cx++) { if (cx < r || cy < r || cx >= w - r || cy >= h - r) continue; const s = score(cx, cy, 180); if (s > best[0]) best = [s, cx, cy]; }
+  return { s180: best[0], s90: score(best[1], best[2], 90), cx: best[1], cy: best[2], r };
+}
+
+/* 2. Red de huecos: manchas oscuras locales pequeñas y su regularidad */
+function gapLattice(g) {
+  const { w, h } = g; const L = grayOf(g); const bl = blur2(L, w, h, 14); const loc = new Float32Array(w * h);
+  for (let i = 0; i < loc.length; i++) loc[i] = L[i] - bl[i];
+  const thr = pct(loc, .08); let m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = loc[i] < thr ? 1 : 0;
+  const morph = (src, keep) => { const o = new Uint8Array(w * h); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += src[(y + dy) * w + x + dx]; o[y * w + x] = keep(s) ? 1 : 0; } return o; };
+  m = morph(morph(m, s => s === 9), s => s > 0); // apertura
+  const lab = new Int32Array(w * h); const pts = []; let id = 0; const st = [];
+  const maxA = w * h * .002;
+  for (let i = 0; i < m.length; i++) if (m[i] && !lab[i]) {
+    id++; st.push(i); lab[i] = id; let n = 0, sx = 0, sy = 0;
+    while (st.length) { const j = st.pop(); n++; const x = j % w, y = (j - x) / w; sx += x; sy += y;
+      for (const k of [j - 1, j + 1, j - w, j + w]) if (k >= 0 && k < m.length && m[k] && !lab[k] && Math.abs((k % w) - x) <= 1) { lab[k] = id; st.push(k); } }
+    if (n >= 4 && n <= maxA) pts.push([sx / n, sy / n]);
+  }
+  if (pts.length < 8) return { n: pts.length, pts, spacing: 0, regular: 0, angles: [], perp: false };
+  const d1 = [], vecs = [];
+  for (let i = 0; i < pts.length; i++) { let b1 = [1e9, -1], b2 = [1e9, -1];
+    for (let j = 0; j < pts.length; j++) { if (i === j) continue; const dx = pts[j][0] - pts[i][0], dy = pts[j][1] - pts[i][1], d = dx * dx + dy * dy; if (d < b1[0]) { b2 = b1; b1 = [d, j]; } else if (d < b2[0]) b2 = [d, j]; }
+    d1.push(Math.sqrt(b1[0])); for (const b of [b1, b2]) vecs.push([pts[b[1]][0] - pts[i][0], pts[b[1]][1] - pts[i][1]]); }
+  const sp = d1.slice().sort((a, b) => a - b)[d1.length >> 1];
+  const regular = d1.filter(d => Math.abs(d - sp) < .3 * sp).length / d1.length;
+  const hist = new Array(12).fill(0); vecs.forEach(([x, y]) => { const a = ((Math.atan2(y, x) * 180 / Math.PI) % 180 + 180) % 180; hist[Math.min(11, Math.floor(a / 15))]++; });
+  const order = hist.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]); const a1 = order[0][1] * 15 + 7.5;
+  let a2 = null; for (const [, i] of order.slice(1)) { const a = i * 15 + 7.5; const dd = Math.min(Math.abs(a - a1), 180 - Math.abs(a - a1)); if (dd >= 45) { a2 = a; break; } }
+  const perp = a2 != null && Math.abs(Math.min(Math.abs(a2 - a1), 180 - Math.abs(a2 - a1)) - 90) <= 25;
+  return { n: pts.length, pts, spacing: sp, regular, angles: [a1, a2], perp };
+}
+
+/* 3. Anillos de color a lo largo de 8 rayos desde el centro */
+function colorRings(g, cx, cy) {
+  const { w, h } = g; const R = blur2(g.R, w, h, 1), G = blur2(g.G, w, h, 1), B = blur2(g.B, w, h, 1);
+  const K = 8; let C = []; for (let i = 0; i < K; i++) { const j = Math.floor((i + .5) / K * w * h); C.push([R[j], G[j], B[j]]); }
+  const near = j => { let bi = 0, bd = 1e12; for (let i = 0; i < K; i++) { const d = (R[j] - C[i][0]) ** 2 + (G[j] - C[i][1]) ** 2 + (B[j] - C[i][2]) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
+  for (let it = 0; it < 8; it++) { const s = C.map(() => [0, 0, 0, 0]); for (let j = 0; j < w * h; j += 5) { const k = near(j); s[k][0] += R[j]; s[k][1] += G[j]; s[k][2] += B[j]; s[k][3]++; } C = s.map((v, i) => v[3] ? [v[0] / v[3], v[1] / v[3], v[2] / v[3]] : C[i]); }
+  const minrun = Math.max(3, Math.round(Math.min(w, h) * .012)); const counts = [], widths = [];
+  for (let a = 0; a < 8; a++) { const dx = Math.cos(a * Math.PI / 4), dy = Math.sin(a * Math.PI / 4); const seq = [];
+    for (let t = 0; ; t++) { const x = Math.round(cx + dx * t), y = Math.round(cy + dy * t); if (x < 0 || y < 0 || x >= w || y >= h) break; seq.push(near(y * w + x)); }
+    const runs = []; let cur = seq[0], n = 0;
+    for (const v of seq.concat([-1])) { if (v === cur) n++; else { if (n >= minrun) { if (runs.length && runs[runs.length - 1][0] === cur) runs[runs.length - 1][1] += n; else runs.push([cur, n]); } cur = v; n = 1; } }
+    counts.push(runs.length); runs.forEach(r => widths.push(r[1])); }
+  counts.sort((a, b) => a - b); widths.sort((a, b) => a - b);
+  return { rings: counts[4], min: counts[0], max: counts[7], width: widths.length ? widths[widths.length >> 1] : 0, colors: C };
+}
+
+/* 4. Periodicidad: ancho de punto (x) y alto de hilera (y) por autocorrelación */
+function periods(g) {
+  const { w, h } = g; const L = grayOf(g); const b = blur2(L, w, h, 6); const hp = L.map((v, i) => v - b[i]);
+  const ac = (len, other, get) => { const maxLag = Math.floor(len / 3); const acc = new Float64Array(maxLag + 1);
+    for (let o = 0; o < other; o += 2) { for (let lag = 0; lag <= maxLag; lag++) { let s = 0; for (let i = 0; i + lag < len; i++) s += get(o, i) * get(o, i + lag); acc[lag] += s / (len - lag); } }
+    const n = acc.map(v => v / (acc[0] || 1)); let i = 1; while (i < maxLag && n[i] > n[i + 1]) i++; let best = -1, bi = 0;
+    for (let k = Math.max(i, 3); k < maxLag; k++) if (n[k] > n[k - 1] && n[k] >= n[k + 1] && n[k] > best) { best = n[k]; bi = k; }
+    return { p: bi, s: Math.max(0, best) }; };
+  const x = ac(w, h, (row, i) => hp[row * w + i]); const y = ac(h, w, (col, i) => hp[i * w + col]);
+  return { px: x.p, sx: x.s, py: y.p, sy: y.s };
+}
+
+/* 5. Reglas de decisión (umbrales provisionales) */
+function decide(tech, m) {
+  const out = []; const add = (ids, conf, why) => ids.forEach(id => out.push({ id, conf, why }));
+  const sym = Math.max(m.sym.s180, m.sym.s90); const lat = m.gap.n >= 30 && m.gap.regular >= .7 && m.gap.perp;
+  const roundish = sym >= .45 && m.rings.rings >= 3;
+  if (tech === 'cro') {
+    if (roundish && lat) add(['granny'], 'alta', ['Hay un centro con simetría de color (' + m.sym.s180.toFixed(2) + ')', `Red regular de huecos: ${m.gap.n} huecos, ${Math.round(m.gap.regular * 100)} % regulares, en dos direcciones perpendiculares`, `Unos ${m.rings.rings} anillos de color alrededor del centro`]);
+    else if (roundish) add(['circulo', 'granny'], 'media', ['Hay un centro con simetría de color (' + m.sym.s180.toFixed(2) + ')', 'No aparece una red regular de huecos: probablemente es un motivo macizo']);
+    else if (lat) add(['malla', 'puntoV'], 'media', ['Red regular de huecos sin un centro claro: tela calada en hileras']);
+    else if (m.per.sy > .25 && m.per.sy > 1.6 * m.per.sx) add(['blo', 'grano'], 'baja', ['Líneas horizontales marcadas que se repiten cada ' + m.per.py + ' px']);
+    else if (m.per.px && m.per.py) { const ar = m.per.py / m.per.px;
+      if (ar < 1.3) add(['sc', 'grano', 'pina', 'bodoque'], 'baja', [`Hileras bajas: alto/ancho ≈ ${ar.toFixed(1)}`]);
+      else if (ar < 2.2) add(['hdc', 'sc'], 'baja', [`Hileras medianas: alto/ancho ≈ ${ar.toFixed(1)}`]);
+      else add(['dc', 'relieve', 'conchas'], 'baja', [`Hileras altas: alto/ancho ≈ ${ar.toFixed(1)}`]); }
+  } else {
+    if (lat || (m.gap.n >= 12 && m.gap.regular >= .6)) add(['calado', 'ola'], 'media', ['Agujeros pequeños repartidos con regularidad']);
+    const sx = m.per.sx, sy = m.per.sy;
+    if (sy > .25 && sy > 1.6 * sx) add(['bobo', 'franjas'], 'baja', ['Franjas horizontales que se repiten cada ' + m.per.py + ' px']);
+    else if (sx > .25 && sx > 1.6 * sy) add(['el11', 'el22', 'el31', 'retorcido'], 'baja', ['Columnas verticales que se repiten cada ' + m.per.px + ' px']);
+    else if (sx > .2 && sy > .2) add(['arroz', 'arrozd', 'damero', 'cesta'], 'baja', ['Dibujo que se repite a lo ancho y a lo alto']);
+    else add(['jersey', 'revers', 'lino'], 'baja', ['Superficie uniforme, sin una repetición marcada']);
+  }
+  const seen = new Set(); return out.filter(o => !seen.has(o.id) && seen.add(o.id));
+}
+
+/* ---------- Interfaz de foto ---------- */
+function phDraw() {
+  const cv = $('phCanvas'); if (!PH.img) { cv.style.display = 'none'; return; } cv.style.display = 'block';
+  const maxW = Math.min(640, cv.parentElement.clientWidth || 640); PH.disp = Math.min(1, maxW / PH.img.width);
+  cv.width = Math.round(PH.img.width * PH.disp); cv.height = Math.round(PH.img.height * PH.disp);
+  const x = cv.getContext('2d'); x.drawImage(PH.img, 0, 0, cv.width, cv.height);
+  const c = PH.crop; if (c) { x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, cv.width, cv.height);
+    x.drawImage(PH.img, c.x, c.y, c.w, c.h, c.x * PH.disp, c.y * PH.disp, c.w * PH.disp, c.h * PH.disp);
+    x.strokeStyle = '#e3845f'; x.lineWidth = 2; x.strokeRect(c.x * PH.disp, c.y * PH.disp, c.w * PH.disp, c.h * PH.disp); }
+}
+function phPos(e) { const cv = $('phCanvas'), b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * cv.width / PH.disp, (e.clientY - b.top) / b.height * cv.height / PH.disp]; }
+function phInit() {
+  document.querySelectorAll('#phTech button').forEach(b => b.onclick = () => { PH.tech = b.dataset.t; document.querySelectorAll('#phTech button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('phFile').onchange = ev => { const f = ev.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { PH.img = img; PH.crop = null; $('phOut').innerHTML = ''; $('phHint').textContent = 'Arrastra sobre la foto para marcar un motivo o una zona. Sin recorte se analiza la foto entera.'; phDraw(); }; img.src = URL.createObjectURL(f); };
+  const cv = $('phCanvas');
+  cv.onpointerdown = e => { if (!PH.img) return; cv.setPointerCapture(e.pointerId); PH.drag = phPos(e); };
+  cv.onpointermove = e => { if (!PH.drag) return; const [x, y] = phPos(e), [x0, y0] = PH.drag; PH.crop = { x: Math.max(0, Math.min(x, x0)), y: Math.max(0, Math.min(y, y0)), w: Math.abs(x - x0), h: Math.abs(y - y0) }; phDraw(); };
+  cv.onpointerup = () => { PH.drag = null; if (PH.crop && (PH.crop.w < 24 || PH.crop.h < 24)) PH.crop = null; phDraw(); };
+  $('phClear').onclick = () => { PH.crop = null; phDraw(); };
+  $('phRun').onclick = () => { if (!PH.img) { $('phOut').innerHTML = '<p class="err">Primero elige una foto.</p>'; return; } $('phOut').innerHTML = '<p class="where">Analizando…</p>'; setTimeout(phAnalyze, 30); };
+}
+function phAnalyze() {
+  const t0 = performance.now();
+  const gS = phRegion(240), gG = phRegion(700), gP = phRegion(360);
+  const sym = symmetry(gS); const gap = gapLattice(gG); const rings = colorRings(gS, sym.cx, sym.cy); const per = periods(gP);
+  const m = { sym, gap, rings, per }; const cands = decide(PH.tech, m); PH.res = m;
+  // imagen anotada
+  const c = gG.canvas, x = c.getContext('2d'); const f = gG.w / gS.w;
+  x.strokeStyle = '#fff'; x.lineWidth = 1.5; gap.pts.forEach(([px, py]) => { x.beginPath(); x.arc(px, py, 3, 0, 7); x.stroke(); });
+  if (sym.s180 >= .3) { x.strokeStyle = '#e3845f'; x.lineWidth = 3; const X = sym.cx * f, Y = sym.cy * f; x.beginPath(); x.moveTo(X - 14, Y); x.lineTo(X + 14, Y); x.moveTo(X, Y - 14); x.lineTo(X, Y + 14); x.stroke(); }
+  const pct0 = v => Math.round(v * 100) + ' %';
+  const rows = [
+    ['Centro con simetría', sym.s180 >= .45 ? `Sí (180°: ${sym.s180.toFixed(2)}, 90°: ${sym.s90.toFixed(2)})` : `No claro (${sym.s180.toFixed(2)})`],
+    ['Huecos detectados', `${gap.n}${gap.n >= 8 ? ` · separación ${(gap.spacing / gG.k).toFixed(0)} px · ${pct0(gap.regular)} regulares` : ''}`],
+    ['Direcciones de la red', gap.angles[1] != null ? `${Math.round(gap.angles[0])}° y ${Math.round(gap.angles[1])}°${gap.perp ? ' (perpendiculares)' : ''}` : '—'],
+    ['Anillos de color', sym.s180 >= .45 ? `≈ ${rings.rings} (entre ${rings.min} y ${rings.max} según la dirección)` : '—'],
+    ['Repetición horizontal', per.px ? `${Math.round(per.px / gP.k)} px · fuerza ${per.sx.toFixed(2)}` : '—'],
+    ['Repetición vertical', per.py ? `${Math.round(per.py / gP.k)} px · fuerza ${per.sy.toFixed(2)}` : '—'],
+  ];
+  const confTxt = { alta: 'Coincidencia alta', media: 'Coincidencia media', baja: 'Pista débil' };
+  $('phOut').innerHTML = `<div class="phgrid"><div><img src="${c.toDataURL('image/jpeg', .85)}" alt="Zona analizada con los huecos y el centro marcados" style="width:100%;border-radius:10px"></div>
+    <div><h3 style="margin-top:0">Medidas</h3><table class="meas">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+    <p class="where" style="margin-top:8px">Análisis en ${Math.round(performance.now() - t0)} ms, en este dispositivo.</p></div></div>
+    ${PH.crop ? '' : '<p class="wrn">Sin recorte: si la foto tiene fondo, personas o varias zonas, marca un solo motivo para que el resultado sea fiable.</p>'}
+    <h3>Puede ser…</h3>
+    ${cands.length ? `<div class="cards">${cands.map(o => { const e = DICT.find(d => d.id === o.id); return `<div class="st"><div class="meta"><span class="chip ${o.conf === 'alta' ? 'ok' : o.conf === 'media' ? 'warn' : ''}">${confTxt[o.conf]}</span></div><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><p>${o.why.map(esc).join('. ')}.</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`; }).join('')}</div>` : '<p class="where">No hay ninguna coincidencia clara.</p>'}
+    <p class="where" style="margin-top:14px">Las reglas solo están probadas con un granny square. El resto son pistas provisionales hasta calibrar con fotos de cerca y planas.</p>
+    <p><button class="btn sec" id="phAsk">Seguir con preguntas</button></p>`;
+  $('phOut').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id));
+  $('phAsk').onclick = () => { setIdMode('preguntas'); W.path = [{ step: 'start', ans: PH.tech === 'cro' ? 'Puntos como postes con un nudo arriba' : 'Columnas de V entrelazadas' }]; W.tech = PH.tech; renderWiz(PH.tech === 'cro' ? 'c1' : 'k1'); };
+}
+function setIdMode(mode) {
+  document.querySelectorAll('#idMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  $('wiz').style.display = mode === 'preguntas' ? '' : 'none'; $('photo').style.display = mode === 'foto' ? '' : 'none';
+  if (mode === 'foto') phDraw();
+}
+document.querySelectorAll('#idMode button').forEach(b => b.onclick = () => setIdMode(b.dataset.m));
+phInit(); setIdMode('preguntas');
+
+</script>
+<script>
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.self === window.top) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); } catch (e) {}
+</script>
+</body>
+</html>
