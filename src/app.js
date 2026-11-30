@@ -193,6 +193,11 @@ function renderRows() {
     <div class="cnt">${r.errs.length ? '' : r.positions + ' p.'}</div></li>`).join('');
   $('rows').querySelectorAll('li').forEach(li => li.onclick = () => { S.cur = +li.dataset.i; S.prog = { row: S.cur, done: {}, reps: {} }; renderAll(); });
 }
+const ST = () => (S.prog.row === S.cur ? S.prog.st || 0 : 0);
+function stState(cur, j) { if (!cur) return ''; const st = ST(); return j < st ? 'done' : j === st ? 'next' : ''; }
+const stColor = (cur, stt) => !cur ? 'var(--txt)' : stt === 'done' ? 'var(--acc2)' : stt === 'next' ? 'var(--acc)' : 'var(--txt)';
+const stHalo = (stt, w, h) => stt === 'next' ? `<circle class="nextst" cx="${w / 2}" cy="${h * .58}" r="${Math.max(w, h) * .5}" fill="color-mix(in srgb,var(--acc) 22%,transparent)" stroke="var(--acc)" stroke-width="1.5"/>` : '';
+function rowGlyphCount(r) { if (!r || r.errs.length) return 0; return S.tech === 'knit' ? (r.rsView ? r.rsView.length : 0) : croGlyphs(r.made).length; }
 function renderChart() {
   const rows = R.rows; const used = new Set();
   if (!rows.length) { $('chart').innerHTML = ''; $('legend').innerHTML = ''; return; }
@@ -208,7 +213,9 @@ function renderChart() {
       svg += `<text x="${r.ws ? lab - 8 : lab + maxW * s + 8}" y="${y + s * .68}" font-size="12" text-anchor="${r.ws ? 'end' : 'start'}" fill="${cur ? 'var(--acc)' : 'var(--mut)'}" font-weight="${cur ? 700 : 400}">${r.n}</text>`;
       for (let k = 0; k < w; k++) {
         const x = lab + (off + k) * s; const g = r.rsView ? r.rsView[k] : null; if (g) used.add(g);
-        svg += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${g ? 'var(--cell)' : 'color-mix(in srgb,var(--bad) 30%,transparent)'}" stroke="var(--line)" stroke-width="1"/>` + (g ? kSym(g, x, y, s) : '');
+        const stt = g ? stState(cur, r.ws ? k : w - 1 - k) : '';
+        svg += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${!g ? 'color-mix(in srgb,var(--bad) 30%,transparent)' : stt === 'done' ? 'color-mix(in srgb,var(--acc2) 35%,var(--cell))' : stt === 'next' ? 'color-mix(in srgb,var(--acc) 25%,var(--cell))' : 'var(--cell)'}" stroke="var(--line)" stroke-width="1"/>` + (g ? kSym(g, x, y, s) : '');
+        if (stt === 'next') svg += `<rect class="nextst" x="${x + 1.5}" y="${y + 1.5}" width="${s - 3}" height="${s - 3}" rx="3" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
       }
       if (cur) svg += `<rect class="currow" x="${lab + off * s}" y="${y}" width="${w * s}" height="${s}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
     });
@@ -225,7 +232,8 @@ function renderChart() {
       const gw = Math.min(22, 2 * Math.PI * rad / Math.max(gl.length, 1) * .9), gh = ring * .8; const lay = roundLayout(gl, i, SQ, R0, ring);
       gl.forEach((m, k) => {
         used.add(m.g); if (m.loop) used.add(m.loop);
-        svg += `<g transform="translate(${(cx + lay[k].px).toFixed(1)} ${(cx + lay[k].py).toFixed(1)}) rotate(${lay[k].deg.toFixed(1)}) translate(${-gw / 2} ${-gh})" style="color:${cur ? 'var(--acc)' : 'var(--txt)'}">${cSym(m.g, gw, gh, m.loop)}</g>`;
+        const stt = stState(cur, k);
+        svg += `<g transform="translate(${(cx + lay[k].px).toFixed(1)} ${(cx + lay[k].py).toFixed(1)}) rotate(${lay[k].deg.toFixed(1)}) translate(${-gw / 2} ${-gh})" style="color:${stColor(cur, stt)}">${stHalo(stt, gw, gh)}${cSym(m.g, gw, gh, m.loop)}</g>`;
       });
       svg += `<text x="${cx + 3}" y="${cx - (R0 + ring * (i + 1)) * (SQ ? .86 : 1) + 12}" font-size="11" fill="var(--mut)">${r.n}</text>`;
     });
@@ -246,7 +254,8 @@ function renderChart() {
       gl.forEach((m, k) => {
         used.add(m.g === 'tch' ? 'ch' : m.g); if (m.loop && m.g !== 'tch') used.add(m.loop);
         const col = rtl ? off + gl.length - 1 - fi[k].c : off + fi[k].c; const ang = rtl ? -fi[k].a : fi[k].a;
-        svg += `<g transform="translate(${(lab + (col + .5) * w).toFixed(1)} ${y + h}) rotate(${ang.toFixed(1)}) translate(${-w / 2} ${-h})" style="color:${cur ? 'var(--acc)' : 'var(--txt)'}">${cSym(m.g, w, h, m.loop)}</g>`;
+        const stt = stState(cur, k);
+        svg += `<g transform="translate(${(lab + (col + .5) * w).toFixed(1)} ${y + h}) rotate(${ang.toFixed(1)}) translate(${-w / 2} ${-h})" style="color:${stColor(cur, stt)}">${stHalo(stt, w, h)}${cSym(m.g, w, h, m.loop)}</g>`;
       });
  if (cur) svg += `<rect class="currow" x="${lab + off * w - 2}" y="${y - 2}" width="${gl.length * w + 4}" height="${h + 4}" rx="6" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
     });
@@ -402,7 +411,7 @@ function renderKnit() {
   const r = R.rows[S.cur];
   $('kvName').textContent = S.name || 'Mi patrón';
   if (!r) { $('kvRow').textContent = 'Sin patrón'; $('kvSide').textContent = ''; $('kvSteps').innerHTML = ''; $('kvMsg').innerHTML = '<p class="where">Abre un punto del diccionario o pega un patrón en «Editar patrón».</p>'; $('kvChart').innerHTML = ''; return; }
-  if (S.prog.row !== S.cur) S.prog = { row: S.cur, done: {}, reps: {} };
+  if (S.prog.row !== S.cur) S.prog = { row: S.cur, done: {}, reps: {}, st: 0 };
   $('kvRow').innerHTML = `${rowName(r)} ${r.n} <small>de ${R.rows.length}</small>`;
   $('kvSide').textContent = sideText(r) + (r.src ? ` · igual que la ${rowName(r).toLowerCase()} ${r.src}` : '');
   if (r.errs.length) { $('kvSteps').innerHTML = ''; $('kvMsg').innerHTML = `<div class="card"><p class="err">${r.errs.map(esc).join('<br>')}</p><button class="btn sec" id="kvFix">Revisar en «Editar patrón»</button></div>`; $('kvFix').onclick = () => setAMode('editar'); }
@@ -418,7 +427,10 @@ function renderKnit() {
   $('kvCount').innerHTML = r.errs.length ? '' : `Al terminar: <b style="color:var(--txt)">${r.positions} puntos</b>${r.count != null ? ' · coincide con el patrón ✓' : ''}`;
   $('kvDone').textContent = S.done;
   $('kvChart').innerHTML = $('chart').innerHTML;
-  const c = $('kvChart'), cr = c.querySelector('.currow');
+  const tot = rowGlyphCount(r), st = Math.min(ST(), tot);
+  $('kvTap').innerHTML = tot ? `<span>Punto <b>${st}</b> de ${tot}</span><button class="ghost" id="kvUndo" ${st ? '' : 'disabled'}>Deshacer</button>` : '';
+  if ($('kvUndo')) $('kvUndo').onclick = () => { S.prog.st = Math.max(0, ST() - 1); save(); renderChart(); renderKnit(); };
+  const c = $('kvChart'), cr = c.querySelector('.nextst') || c.querySelector('.currow');
   if (cr) { const bb = cr.getBBox(); c.scrollTop = Math.max(0, bb.y + 10 - c.clientHeight / 2 + bb.height / 2); c.scrollLeft = Math.max(0, bb.x + bb.width / 2 - c.clientWidth / 2); }
   else { const svg = c.querySelector('svg'); if (svg) c.scrollTop = c.scrollHeight; }
 }
@@ -440,6 +452,14 @@ $('kvSteps').onclick = e => {
   el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
   el.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 90 && Math.abs(dy) < 60 && !e.target.closest('.kv-chart')) { swiped = true; go(dx < 0 ? 1 : -1); setTimeout(() => { swiped = false; }, 400); } }); }
 $('kvPrev').onclick = () => go(-1); $('kvNext').onclick = () => go(1);
+let tapLock = false;
+$('kvChart').addEventListener('click', () => {
+  const r = R.rows[S.cur]; const tot = rowGlyphCount(r); if (!tot || tapLock) return;
+  if (S.prog.row !== S.cur) S.prog = { row: S.cur, done: {}, reps: {}, st: 0 };
+  S.prog.st = Math.min(tot, (S.prog.st || 0) + 1); save(); renderChart(); renderKnit();
+  if (navigator.vibrate) try { navigator.vibrate(S.prog.st >= tot ? [30, 40, 30] : 12); } catch (e) {}
+  if (S.prog.st >= tot) { tapLock = true; $('kvTap').innerHTML = '<span class="okmsg">¡Vuelta terminada! Pasando a la siguiente…</span>'; setTimeout(() => { tapLock = false; go(1); }, 900); }
+});
 $('kvMinus').onclick = () => { S.done = Math.max(0, S.done - 1); save(); renderKnit(); };
 $('kvPlus').onclick = () => { S.done++; save(); renderKnit(); };
 { let wl = null; const btn = $('wake');

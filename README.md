@@ -23,7 +23,7 @@ Después se abre como cualquier app, a pantalla completa y sin conexión. Cuando
 ## Cómo se usa
 
 1. **Diccionario** → elige un punto → **Tejer este punto**. O en **Patrón → Editar patrón**, pega tu patrón (una vuelta por línea).
-2. En **Tejer**, toca cada paso al terminarlo. Las repeticiones tienen su propio contador. Desliza a los lados o usa los botones de abajo para cambiar de vuelta.
+2. En **Tejer**, toca el **gráfico** para avanzar punto a punto (al tocar el último, pasa sola a la vuelta siguiente; «Deshacer» corrige un toque de más), o toca cada paso al terminarlo. Las repeticiones tienen su propio contador. Desliza a los lados o usa los botones de abajo para cambiar de vuelta.
 3. **Pantalla encendida** evita que el teléfono se apague mientras tejes.
 4. **Identificar → Analizar una foto**: elige la técnica, toma o elige una foto, marca una zona arrastrando el dedo y pulsa **Analizar**.
 

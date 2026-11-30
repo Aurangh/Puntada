@@ -177,11 +177,19 @@ input,select,textarea{border-radius:14px}
  .kv-bar{bottom:calc(72px + env(safe-area-inset-bottom))}
  .foot{display:none}
 }
+
+.kv-hint{margin:0 0 6px 4px;font-size:14px}
+.kv-chart{cursor:pointer;-webkit-user-select:none;user-select:none}
+.kv-chart:active{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.kv-tap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-height:44px;font-size:16px}
+.kv-tap .ghost{min-height:40px;padding:6px 14px}.kv-tap .ghost[disabled]{opacity:.4}
+.okmsg{color:var(--ok);font-weight:800}
+@media (max-width:700px){.kv-side{order:-1}.kv-chart{max-height:40vh}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="var(--acc)"/><path d="M6 7l2 4 2-4M10 7l2 4 2-4M14 7l2 4 2-4M6 13l2 4 2-4M10 13l2 4 2-4M14 13l2 4 2-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Puntada<small>patrones de dos agujas y crochet · v0.4</small></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="var(--acc)"/><path d="M6 7l2 4 2-4M10 7l2 4 2-4M14 7l2 4 2-4M6 13l2 4 2-4M10 13l2 4 2-4M14 13l2 4 2-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Puntada<small>patrones de dos agujas y crochet · v0.4.1</small></div>
   <nav role="tablist" aria-label="Secciones">
     <button class="on" data-v="analizar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="7.5"/><path d="M5 9.5c4 0 9 3 12.5 7M4.3 13.5c4 .2 8 2.6 10.2 5.8M8 4.9c2.6 2 4.4 5.4 4.8 9.6M18.5 12l3-3"/></svg><span>Patrón</span></button>
     <button data-v="diccionario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20M8 7h8"/></svg><span>Diccionario</span></button>
@@ -203,7 +211,7 @@ input,select,textarea{border-radius:14px}
   <div class="kv-prog"><div id="kvBar"></div></div>
   <div class="kv-main">
    <div><ol class="steps" id="kvSteps"></ol><div id="kvMsg"></div></div>
-   <div class="kv-side"><div class="kv-chart" id="kvChart"></div><div class="where" id="kvCount" style="margin-top:10px"></div></div>
+   <div class="kv-side"><div class="where kv-hint">Toca el gráfico para avanzar un punto</div><div class="kv-chart" id="kvChart" role="button" aria-label="Avanzar un punto"></div><div class="kv-tap" id="kvTap"></div><div class="where" id="kvCount" style="margin-top:10px"></div></div>
   </div>
   <div class="kv-bar">
    <button class="btn sec big" id="kvPrev" aria-label="Vuelta anterior">←</button>
