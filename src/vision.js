@@ -170,11 +170,11 @@ function phAnalyze() {
     <p class="where" style="margin-top:8px">Análisis en ${Math.round(performance.now() - t0)} ms, en este dispositivo.</p></div></div>
     ${PH.crop ? '' : '<p class="wrn">Sin recorte: si la foto tiene fondo, personas o varias zonas, marca un solo motivo para que el resultado sea fiable.</p>'}
     <h3>Puede ser…</h3>
-    ${cands.length ? `<div class="cards">${cands.map(o => { const e = DICT.find(d => d.id === o.id); return `<div class="st"><div class="meta"><span class="chip ${o.conf === 'alta' ? 'ok' : o.conf === 'media' ? 'warn' : ''}">${confTxt[o.conf]}</span></div><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><p>${o.why.map(esc).join('. ')}.</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`; }).join('')}</div>` : '<p class="where">No hay ninguna coincidencia clara.</p>'}
+    ${cands.length ? `<div class="cards">${cands.map(o => { const e = DICT.find(d => d.id === o.id); return `<div class="st"><div class="meta"><span class="chip ${o.conf === 'alta' ? 'ok' : o.conf === 'media' ? 'warn' : ''}">${confTxt[o.conf]}</span></div><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><p>${o.why.map(esc).join('. ')}.</p><button class="btn" data-id="${e.id}">Tejer este punto</button></div>`; }).join('')}</div>` : '<p class="where">No hay ninguna coincidencia clara.</p>'}
     <p class="where" style="margin-top:14px">Las reglas solo están probadas con un granny square. El resto son pistas provisionales hasta calibrar con fotos de cerca y planas.</p>
     <p><button class="btn sec" id="phAsk">Seguir con preguntas</button></p>`;
   $('phOut').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id));
-  $('phAsk').onclick = () => { setIdMode('preguntas'); W.path = [{ step: 'start', ans: PH.tech === 'cro' ? 'Puntos como postes con un nudo arriba' : 'Columnas de V entrelazadas' }]; W.tech = PH.tech; renderWiz(PH.tech === 'cro' ? 'c1' : 'k1'); };
+  $('phAsk').onclick = () => { setIdMode('preguntas'); W.path = [{ step: 'start', ans: PH.tech === 'cro' ? 'Puntos como postes con un nudo arriba' : 'Columnas de V entrelazadas' }]; W.tech = PH.tech; renderWiz(PH.tech === 'cro' ? 'c0' : 'k1'); };
 }
 function setIdMode(mode) {
   document.querySelectorAll('#idMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));

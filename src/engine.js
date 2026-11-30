@@ -29,6 +29,7 @@ const COPS = {
   bobble: { m: 1, es: 'punto bodoque', pl: 'puntos bodoque' },
   fpdc: { m: 1, es: 'punto alto en relieve por delante', pl: 'puntos altos en relieve por delante' },
   bpdc: { m: 1, es: 'punto alto en relieve por detrás', pl: 'puntos altos en relieve por detrás' },
+  cl: { m: 1, es: 'racimo (3 puntos altos cerrados juntos)', pl: 'racimos' },
   sc2tog: { m: 1, c: 2, es: '2 puntos bajos juntos (disminución)', pl: 'disminuciones de punto bajo' },
   hdc2tog: { m: 1, c: 2, es: '2 puntos medio altos juntos (disminución)', pl: 'disminuciones de medio alto' },
   dc2tog: { m: 1, c: 2, es: '2 puntos altos juntos (disminución)', pl: 'disminuciones de punto alto' },
@@ -63,6 +64,8 @@ function normCro(s, uk) {
     .replace(/\binto\b/g, 'in').replace(/\beach of (the )?next\b/g, 'next')
     .replace(/\bstitch(es)?\b|\bsts\b/g, 'st')
     .replace(/\bpuff st\b/g, 'puff').replace(/\bbobble st\b/g, 'bobble')
+    .replace(/\bch[- ]?3 picot\b/g, 'picot').replace(/\bch 3,? slst in (the )?(3rd|first) ch( from hook)?\b/g, 'picot')
+    .replace(/\b3-?dc cluster\b|\bdc3tog cluster\b|\bcluster\b/g, 'cl')
     .replace(/\bfront post double crochet\b/g, 'fpdc').replace(/\bback post double crochet\b/g, 'bpdc')
     .replace(/\s+/g, ' ').trim();
 }
@@ -156,9 +159,10 @@ function croOp(piece) {
   let m;
   if (/^(turn|fasten off|do not turn)$/.test(piece) || piece === '') return [];
   if (/^(join|slst to\b|join with)/.test(piece)) return [{ kind: 'op', st: 'join', c: 0, m: 0 }];
+  if (/^picot$/.test(piece)) return [{ kind: 'op', st: 'picot', c: 0, m: 0 }];
   if ((m = piece.match(/^ch\s*(\d+)?$/))) return [{ kind: 'op', st: 'ch', k: m[1] ? +m[1] : 1, c: 0 }];
   if ((m = piece.match(/^sk(?:ip)?\s+(?:the )?(?:next\s+)?(\d+)?\s*(?:st|ch|sc|dc|hdc|tr|ch-?\d*-? ?sp|sp)?s?$/))) return [{ kind: 'op', st: 'sk', c: m[1] ? +m[1] : 1, m: 0 }];
-  m = piece.match(/^(?:(\d+)\s+)?(sc2tog|hdc2tog|dc2tog|fpdc|bpdc|sc|hdc|dc|tr|slst|puff|bobble|inc|dec)(?:\s+(blo|flo))?(?:\s+(?:in|on|around)\s+(.*))?$/);
+  m = piece.match(/^(?:(\d+)\s+)?(sc2tog|hdc2tog|dc2tog|fpdc|bpdc|sc|hdc|dc|tr|slst|puff|bobble|cl|inc|dec)(?:\s+(blo|flo))?(?:\s+(?:in|on|around)\s+(.*))?$/);
   if (m) return croTargets(m[2], m[1] ? +m[1] : (m[2] === 'inc' ? 1 : 1), m[3] || '', m[4] || '');
   return [{ kind: 'unknown', text: piece }];
 }
@@ -171,7 +175,7 @@ function opCons(it, tech) {
 function opMake(it, tech) {
   if (tech === 'knit') return it.op === 'asis' ? 1 : KOPS[it.op].m;
   if (it.st === 'ch') return it.turning ? (it.counts ? 1 : 0) : 1;
-  if (it.st === 'join' || it.st === 'sk') return 0;
+  if (it.st === 'join' || it.st === 'sk' || it.st === 'picot') return 0;
   return (COPS[it.st].m) * (it.k || 1);
 }
 function unitOf(items, tech) { // [consumo, hechos] por pasada, sin rellenos
@@ -241,6 +245,7 @@ function evalRow(items, avail, tech, ctx) {
         cons += typeof it.c === 'number' ? it.c : 1;
         const g = it.st === 'ch' ? 'ch' : it.st;
         if (it.st === 'join' || it.st === 'sk') continue;
+        if (it.st === 'picot') { made.push({ g: 'picot', pos: 0 }); continue; }
         if (it.st === 'ch') { made.push({ g: it.turning ? 'tch' : 'ch', k: it.k || 1, pos: opMake(it, tech) }); continue; }
         if (it.st === 'inc') { const gid = ++GID; made.push({ g: 'sc', pos: 1, gid, gi: 0, gn: 2 }, { g: 'sc', pos: 1, gid, gi: 1, gn: 2 }); continue; }
         const k = it.k || 1; const gid = k > 1 && it.tgt !== 'mr' ? ++GID : 0;
@@ -281,6 +286,7 @@ function esCro(it, times) {
   if (it.st === 'ch') return it.turning ? `${it.k} cadeneta${it.k > 1 ? 's' : ''} para subir (${it.counts ? 'cuenta como punto' : 'no cuenta como punto'})` : `${it.k} cadeneta${it.k > 1 ? 's' : ''}`;
   if (it.st === 'sk') return `saltar ${it.c} punto${it.c > 1 ? 's' : ''}`;
   if (it.st === 'join') return 'cerrar la ronda con un punto deslizado';
+  if (it.st === 'picot') return 'piquito: 3 cadenetas y un punto deslizado en la primera';
   const C = COPS[it.st]; const k = it.k || 1;
   let name = k > 1 ? `${k} ${C.pl}` : `1 ${C.es}`;
   if (it.st === 'inc' || /2tog|dec/.test(it.st)) name = k > 1 ? `${k} ${C.pl}` : C.es;

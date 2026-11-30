@@ -27,12 +27,27 @@ const DICT = [
  {id:'malla',tech:'cro',name:'Malla',al:['punto red','filet'],en:'Filet mesh',mult:'Cadenetas pares',rev:true,tags:{fam:'mesh'},desc:'Cuadritos de un punto alto y una cadeneta. Es la base del crochet filet, donde se rellenan cuadros para dibujar.',pat:'Ch 16.\nRow 1: dc in 6th ch from hook, *ch 1, sk next ch, dc in next ch; rep from * across, turn. (11)\nRows 2-6: ch 3 (counts as dc), *ch 1, sk next ch-1 sp, dc in next dc; rep from * across, turn. (11)'},
  {id:'relieve',tech:'cro',name:'Elástico en relieve',al:['relieve por delante y por detrás'],en:'Post stitch rib (fpdc/bpdc)',mult:'Cadenetas: número impar',rev:false,tags:{fam:'relief'},desc:'Puntos altos tomados por delante y por detrás del poste alternados: columnas elásticas parecidas al resorte de dos agujas.',pat:'Ch 17.\nRow 1: dc in 4th ch from hook and in each ch across, turn. (14)\nRows 2-6: ch 2 (counts as dc), *fpdc around next st, bpdc around next st; rep from * to last st, dc in top of turning ch, turn. (14)'},
  {id:'bodoque',tech:'cro',name:'Punto bodoque',al:['punto bolita'],en:'Bobble stitch',mult:'Cadenetas: múltiplo de 4 + 2',rev:false,tags:{fam:'bumps'},desc:'Bolitas firmes y bien marcadas sobre fondo de punto bajo. Se tejen por el revés para que salgan hacia el derecho.',pat:'Ch 18.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (17)\nRow 2 (WS): ch 1 (does not count as st), sc in first st, *bobble in next st, sc in next 3 sts; rep from * across, turn. (17)\nRow 3: ch 1 (does not count as st), sc in each st across, turn. (17)\nRows 4-7: rep rows 2-3.'},
+ {id:'cadeneta',tech:'cro',name:'Cadeneta (base)',al:['cadena','cadeneta base'],en:'Chain (ch)',mult:'Cualquier número',rev:true,tags:{fam:'base'},desc:'La cadena de lazadas con la que empieza casi todo. Aquí, una base de 16 cadenetas con una hilera de punto bajo encima.',pat:'Ch 16.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (15)'},
+ {id:'tr',tech:'cro',name:'Punto alto doble',al:['vareta doble'],en:'Treble crochet (US) · dtr (UK)',mult:'Cadenetas = puntos + 4',rev:true,tags:{fam:'smooth',h:'muyalto'},desc:'Más alto que el punto alto: dos lazadas antes de empezar. Tela suelta y calada que se teje muy rápido.',pat:'Ch 18.\nRow 1: tr in 5th ch from hook and in each ch across, turn. (14)\nRows 2-5: ch 4 (counts as tr), tr in next st and in each st across, turn. (14)'},
+ {id:'slst',tech:'cro',name:'Punto deslizado',al:['punto raso','punto enano'],en:'Slip stitch (sl st)',mult:'Cadenetas = puntos + 1',rev:false,tags:{fam:'smooth',h:'bajo'},desc:'El punto más bajo de todos. Se usa sobre todo para unir rondas y hacer bordes; como tela queda muy densa y poco elástica.',pat:'Ch 16.\nRow 1: sl st in 2nd ch from hook and in each ch across, turn. (15)\nRows 2-8: ch 1 (does not count as st), sl st in each st across, turn. (15)'},
+ {id:'hdcblo',tech:'cro',name:'Medio alto por la hebra trasera',al:['medio alto BLO'],en:'Half double crochet back loop only',mult:'Cadenetas = puntos + 2',rev:false,tags:{fam:'lines'},desc:'Al tomar solo la hebra trasera, el medio alto deja una línea horizontal en relieve en cada hilera. Textura de canalé.',pat:'Ch 17.\nRow 1: hdc in 3rd ch from hook and in each ch across, turn. (15)\nRows 2-6: ch 2 (does not count as st), hdc blo in each st across, turn. (15)'},
+ {id:'dcblo',tech:'cro',name:'Punto alto por la hebra trasera',al:['alto BLO'],en:'Double crochet back loop only',mult:'Cadenetas = puntos + 3',rev:false,tags:{fam:'lines'},desc:'Punto alto tomando solo la hebra trasera: líneas horizontales marcadas separadas por hileras altas.',pat:'Ch 17.\nRow 1: dc in 4th ch from hook and in each ch across, turn. (14)\nRows 2-5: ch 3 (counts as dc), dc blo in next st and in each st across, turn. (14)'},
+ {id:'grannyrows',tech:'cro',name:'Punto granny en hileras',al:['granny plano','punto abuela'],en:'Granny stitch (rows)',mult:'Cadenetas: múltiplo de 3 + 1',rev:true,tags:{fam:'mesh'},desc:'Los grupos de 3 puntos altos del granny square, tejidos en hileras rectas. Cada grupo cae en el hueco entre los dos de abajo.',pat:'Ch 16.\nRow 1: 3 dc in 4th ch from hook, *ch 1, sk next 2 ch, 3 dc in next ch; rep from * across, turn. (19)\nRow 2: ch 3 (counts as dc), sk next 2 dc, *3 dc in next ch-1 sp, ch 1, sk next 3 dc; rep from * to last 4 sts, 3 dc in next ch-1 sp, sk next 2 dc, dc in last st, turn. (17)\nRow 3: ch 3 (counts as dc), 2 dc in first st, *ch 1, sk next 3 dc, 3 dc in next ch-1 sp; rep from * to last 4 sts, ch 1, sk next 3 dc, 3 dc in last st, turn. (19)\nRows 4-7: rep rows 2-3.'},
+ {id:'bpicot',tech:'cro',name:'Puntilla de piquitos',al:['picot','piquitos'],en:'Picot edging',mult:'Múltiplo de 3 + 2',rev:false,tags:{fam:'edge',edge:'picot'},desc:'Pequeñas bolitas de 3 cadenetas sobre una hilera de punto bajo. El borde más sencillo y delicado.',pat:'Ch 21.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (20)\nRow 2: ch 1 (does not count as st), *sc in next 3 sts, picot; rep from * to last 2 sts, sc in next 2 sts. (20)'},
+ {id:'bpicot2',tech:'cro',name:'Puntilla de piquito doble',al:['picot doble'],en:'Double picot edging',mult:'Múltiplo de 3 + 2',rev:false,tags:{fam:'edge',edge:'picot'},desc:'Dos piquitos seguidos en el mismo lugar forman una puntita más vistosa.',pat:'Ch 21.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (20)\nRow 2: ch 1 (does not count as st), *sc in next 3 sts, [picot] twice; rep from * to last 2 sts, sc in next 2 sts. (20)'},
+ {id:'bconchas',tech:'cro',name:'Puntilla de conchas',al:['borde de conchas','festón'],en:'Shell edging',mult:'Múltiplo de 6 + 1',rev:false,tags:{fam:'edge',edge:'shell'},desc:'Conchas de 5 puntos altos separadas por puntos bajos: el borde clásico para mantas y cuellos.',pat:'Ch 20.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (19)\nRow 2: ch 1 (does not count as st), sc in first st, *sk next 2 sts, 5 dc in next st, sk next 2 sts, sc in next st; rep from * across. (19)'},
+ {id:'bondas',tech:'cro',name:'Puntilla de ondas',al:['ondas','ripple'],en:'Ripple edging',mult:'Múltiplo de 6 + 1',rev:false,tags:{fam:'edge',edge:'wave'},desc:'Puntos de alturas crecientes y decrecientes (bajo, medio alto, alto, alto doble) dibujan una ola suave.',pat:'Ch 20.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (19)\nRow 2: ch 1 (does not count as st), sc in first st, *hdc in next st, dc in next st, 2 tr in next st, dc in next st, hdc in next st, sc in next st; rep from * across. (22)'},
+ {id:'babanico',tech:'cro',name:'Puntilla de abanicos calados',al:['abanicos','fan'],en:'Fan edging',mult:'Múltiplo de 8 + 1',rev:false,tags:{fam:'edge',edge:'shell'},desc:'Abanicos amplios de puntos altos separados por cadenetas: un borde calado y ligero.',pat:'Ch 18.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (17)\nRow 2: ch 1 (does not count as st), sc in first st, *sk next 3 sts, (dc, ch 1, dc, ch 1, dc, ch 1, dc, ch 1, dc) in next st, sk next 3 sts, sc in next st; rep from * across. (21)'},
+ {id:'bracimos',tech:'cro',name:'Puntilla de racimos',al:['coronas','hojitas','cluster'],en:'Cluster edging',mult:'Múltiplo de 6 + 1',rev:false,tags:{fam:'edge',edge:'cluster'},desc:'Tres racimos de puntos altos en un mismo punto forman coronas u hojitas en relieve.',pat:'Ch 20.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (19)\nRow 2: ch 1 (does not count as st), sc in first st, *sk next 2 sts, (cluster, ch 2, cluster, ch 2, cluster) in next st, sk next 2 sts, sc in next st; rep from * across. (19)'},
+ {id:'bpuntas',tech:'cro',name:'Puntilla de puntas con piquito',al:['triángulos','picos'],en:'Pointed picot edging',mult:'Múltiplo de 4 + 1',rev:false,tags:{fam:'edge',edge:'arch'},desc:'Arcos de cadenetas con un piquito en la punta forman triángulos calados.',pat:'Ch 18.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (17)\nRow 2: ch 1 (does not count as st), sc in first st, *ch 3, picot, ch 3, sk next 3 sts, sc in next st; rep from * across. (13)'},
+ {id:'barcos',tech:'cro',name:'Puntilla de arcos',al:['arcos de cadenetas','ondas caladas'],en:'Chain loop edging',mult:'Múltiplo de 4 + 1',rev:false,tags:{fam:'edge',edge:'arch'},desc:'Arcos de 5 cadenetas sujetos con puntos bajos. Ligero y rápido; base de muchos bordes más elaborados.',pat:'Ch 18.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (17)\nRow 2: ch 1 (does not count as st), sc in first st, *ch 5, sk next 3 sts, sc in next st; rep from * across. (9)'},
+ {id:'bpinas',tech:'cro',name:'Puntilla de piñas',al:['borde de piñas'],en:'Puff stitch edging',mult:'Múltiplo de 6 + 1',rev:false,tags:{fam:'edge',edge:'cluster'},desc:'Puntos piña unidos por cadenetas: bolitas suaves colgando del borde.',pat:'Ch 20.\nRow 1: sc in 2nd ch from hook and in each ch across, turn. (19)\nRow 2: ch 1 (does not count as st), sc in first st, *ch 3, sk next 2 sts, puff in next st, ch 3, sk next 2 sts, sc in next st; rep from * across. (13)'},
  {id:'granny',tech:'cro',name:'Granny square',al:['cuadro de abuela','cuadrado de la abuela'],en:'Granny square',mult:'4 grupos en el anillo; +1 grupo por lado en cada ronda',rev:true,tags:{fam:'round',shape:'square'},desc:'Grupos de 3 puntos altos separados por cadenetas, en rondas que crecen desde el centro. Las esquinas llevan 2 cadenetas. Muy usado para mantas, chalecos y tops por cuadros.',pat:'Rnd 1: *3 dc in mr, ch 2; rep from * 3 more times, join. (16)\nRnd 2: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1; rep from * 3 more times, join. (32)\nRnd 3: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1, sk next 3 dc, 3 dc in next ch-sp, ch 1; rep from * 3 more times, join. (48)\nRnd 4: *sk next 3 dc, (3 dc, ch 2, 3 dc) in next ch-sp, ch 1, [sk next 3 dc, 3 dc in next ch-sp, ch 1] twice; rep from * 3 more times, join. (64)'},
  {id:'circulo',tech:'cro',name:'Círculo plano en rondas',al:['base de amigurumi','círculo mágico'],en:'Flat circle in rounds',mult:'6 puntos en el anillo',rev:false,tags:{fam:'round',shape:'circle'},desc:'Seis aumentos repartidos por ronda mantienen el círculo plano. Es la base de gorros, tapetes y amigurumi.',pat:'Rnd 1: 6 sc in MR. (6)\nRnd 2: inc in each st around. (12)\nRnd 3: *sc in next st, inc in next st; rep from * around. (18)\nRnd 4: *sc in next 2 sts, inc in next st; rep from * around. (24)\nRnd 5: *sc in next 3 sts, inc in next st; rep from * around. (30)'},
 ];
 
 /* ---------- Estado ---------- */
-const S = { tech:'knit', castOn:'', terms:'auto', turn:'no', text:'', cur:0, done:0, light:false, view:'analizar', amode:'tejer', name:'', prog:{ row:-1, done:{}, reps:{} } };
+const S = { tech:'knit', castOn:'', terms:'auto', turn:'no', text:'', cur:0, done:0, theme:'light', view:'analizar', amode:'tejer', name:'', prog:{ row:-1, done:{}, reps:{} } };
 const LS = 'puntada.v1';
 try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
@@ -62,7 +77,7 @@ function kSym(g, x, y, s) {
   return T('?');
 }
 /* ---------- Símbolos crochet (caja w×h, base abajo) ---------- */
-const CNAME = { ch:'Cadeneta', slst:'Punto deslizado', sc:'Punto bajo', hdc:'Punto medio alto', dc:'Punto alto', tr:'Punto alto doble', puff:'Punto piña', bobble:'Punto bodoque', fpdc:'Alto en relieve por delante', bpdc:'Alto en relieve por detrás', sc2tog:'2 bajos juntos', hdc2tog:'2 medio altos juntos', dc2tog:'2 altos juntos', dec:'Disminución', blo:'Por la hebra trasera', flo:'Por la hebra delantera' };
+const CNAME = { ch:'Cadeneta', slst:'Punto deslizado', sc:'Punto bajo', hdc:'Punto medio alto', dc:'Punto alto', tr:'Punto alto doble', puff:'Punto piña', bobble:'Punto bodoque', fpdc:'Alto en relieve por delante', picot:'Piquito', cl:'Racimo', bpdc:'Alto en relieve por detrás', sc2tog:'2 bajos juntos', hdc2tog:'2 medio altos juntos', dc2tog:'2 altos juntos', dec:'Disminución', blo:'Por la hebra trasera', flo:'Por la hebra delantera' };
 function cSym(g, w, h, loop) {
   const c = 'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"';
   const L = (x1, y1, x2, y2) => `M${w * x1} ${h * y1}L${w * x2} ${h * y2}`;
@@ -77,6 +92,8 @@ function cSym(g, w, h, loop) {
     case 'tr': p = L(.5, .95, .5, .02) + L(.26, .02, .74, .02) + L(.36, .66, .64, .5) + L(.36, .44, .64, .28); break;
     case 'puff': return `<ellipse cx="${w / 2}" cy="${h * .55}" rx="${w * .2}" ry="${h * .38}" ${c}/>` + loopArc(loop, w, h, c);
     case 'fpdc': case 'bpdc': p = L(.5, .95, .5, .08) + L(.26, .08, .74, .08) + L(.36, .6, .64, .44) + (g === 'fpdc' ? `M${w * .5} ${h * .95}Q${w * .2} ${h * .95} ${w * .26} ${h * .78}` : `M${w * .5} ${h * .95}Q${w * .8} ${h * .95} ${w * .74} ${h * .78}`); break;
+    case 'picot': return `<circle cx="${w / 2}" cy="${h * .55}" r="${Math.min(w, h) * .2}" ${c}/><circle cx="${w / 2}" cy="${h * .86}" r="${Math.min(w, h) * .06}" fill="currentColor"/>`;
+    case 'cl': p = L(.22, .95, .5, .1) + L(.5, .95, .5, .1) + L(.78, .95, .5, .1) + L(.28, .1, .72, .1) + L(.3, .62, .42, .54) + L(.44, .58, .56, .5) + L(.58, .54, .7, .46); break;
     case 'bobble': return `<ellipse cx="${w / 2}" cy="${h * .55}" rx="${w * .2}" ry="${h * .34}" fill="currentColor"/>`;
     case 'sc2tog': case 'dec': p = L(.2, .95, .5, .5) + L(.8, .95, .5, .5) + L(.38, .5, .62, .5); break;
     case 'hdc2tog': p = L(.2, .95, .5, .38) + L(.8, .95, .5, .38) + L(.3, .38, .7, .38); break;
@@ -128,7 +145,8 @@ function sideText(r) {
 }
 function renderAll() {
   analyze(); save();
-  document.body.classList.toggle('light', S.light);
+  document.body.classList.toggle('dark', S.theme === 'dark'); document.body.classList.remove('light');
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = S.theme === 'dark' ? '#1f1a1c' : '#fbf4ec';
   document.querySelectorAll('#tech button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tech));
   document.querySelectorAll('.croOnly').forEach(e => e.style.display = S.tech === 'cro' ? '' : 'none');
   document.querySelectorAll('.knitOnly').forEach(e => e.style.display = S.tech === 'knit' ? '' : 'none');
@@ -292,11 +310,11 @@ function renderDict() {
   const q = ($('q').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   document.querySelectorAll('#dtech button').forEach(b => b.classList.toggle('on', b.dataset.t === DT));
-  const list = DICT.filter(e => (DT === 'all' || e.tech === DT) && (!q || norm([e.name, ...e.al, e.en].join(' ')).includes(q)));
+  const list = DICT.filter(e => (DT === 'all' || e.tech === DT || (DT === 'edge' && e.tags.fam === 'edge')) && (!q || norm([e.name, ...e.al, e.en].join(' ')).includes(q)));
   $('cards').innerHTML = list.map(e => `<div class="st"><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4>
     <div class="al">${e.al.length ? 'También: ' + esc(e.al.join(', ')) + ' · ' : ''}${esc(e.en)}</div>
     <div class="meta"><span class="chip">${e.tech === 'knit' ? 'Dos agujas' : 'Crochet'}</span><span class="chip">${esc(e.mult)}</span><span class="chip">${e.rev ? 'Reversible' : 'No reversible'}</span></div>
-    <p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`).join('') || '<p class="where">No hay puntos con ese nombre.</p>';
+    <p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Tejer este punto</button></div>`).join('') || '<p class="where">No hay puntos con ese nombre.</p>';
   $('cards').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id));
 }
 function loadEntry(id) {
@@ -309,7 +327,12 @@ const W = { tech: null, path: [] };
 const WZ = {
   start: { q: '¿Cómo se ve la tela?', help: 'Mira la cara de la tela con buena luz.', opts: [
     { t: 'Columnas de V entrelazadas', s: 'Como un suéter industrial: pequeñas V apiladas en columnas.', go: 'k1', set: 'knit' },
-    { t: 'Puntos como postes con un nudo arriba', s: 'El borde de cada hilera parece una cadeneta acostada.', go: 'c1', set: 'cro' }] },
+    { t: 'Puntos como postes con un nudo arriba', s: 'El borde de cada hilera parece una cadeneta acostada.', go: 'c0', set: 'cro' }] },
+  c0: { q: '¿Es un borde o puntilla que remata una pieza?', opts: [{ t: 'Sí, es un borde decorativo', go: 'cE' }, { t: 'No, es una tela o un motivo', go: 'c1' }] },
+  cE: { q: '¿Cómo es el borde?', opts: [
+    { t: 'Bolitas pequeñas o piquitos', go: 'r:edge=picot' }, { t: 'Conchas o abanicos', go: 'r:edge=shell' },
+    { t: 'Ondas suaves', go: 'r:edge=wave' }, { t: 'Racimos, coronas, hojitas o bolitas colgando', go: 'r:edge=cluster' },
+    { t: 'Arcos o triángulos de cadenetas', go: 'r:edge=arch' }] },
   k1: { q: '¿Hay agujeros regulares?', opts: [{ t: 'Sí, agujeros en filas o dibujos', go: 'r:lace' }, { t: 'No', go: 'k2' }] },
   k2: { q: '¿Hay columnas que se cruzan, como trenzas?', opts: [{ t: 'Sí', go: 'v2:Ochos y trenzas llegan en la versión 2.' }, { t: 'No', go: 'k3' }] },
   k3: { q: '¿Hay más de un color en la misma vuelta?', opts: [{ t: 'Sí', go: 'v2:El jacquard y los trabajos de color están fuera del alcance de esta versión.' }, { t: 'No', go: 'k3b' }] },
@@ -328,7 +351,7 @@ const WZ = {
   cB: { q: '¿Cómo son los relieves?', opts: [{ t: 'Bolitas sueltas sobre un fondo liso', go: 'r:fam=bumps' }, { t: 'Columnas verticales en relieve, como un resorte', go: 'r:fam=relief' }] },
   c5: { q: '¿Hay líneas horizontales marcadas entre las hileras?', opts: [{ t: 'Sí', go: 'r:fam=lines' }, { t: 'No', go: 'c6' }] },
   c6: { q: '¿Qué altura tienen los puntos?', help: 'Compara con el ancho: el punto bajo es casi cuadrado y el alto mide unas tres veces su ancho.', opts: [
-    { t: 'Bajos y apretados', go: 'r:h=bajo' }, { t: 'Medianos', go: 'r:h=medio' }, { t: 'Altos y abiertos', go: 'r:h=alto' }, { t: 'Se alternan altos y bajos', go: 'r:h=mix' }] },
+    { t: 'Bajos y apretados', go: 'r:h=bajo' }, { t: 'Medianos', go: 'r:h=medio' }, { t: 'Altos y abiertos', go: 'r:h=alto' }, { t: 'Muy altos, con la tela suelta', go: 'r:h=muyalto' }, { t: 'Se alternan altos y bajos', go: 'r:h=mix' }] },
 };
 function renderWiz(step) {
   step = step || 'start';
@@ -338,7 +361,7 @@ function renderWiz(step) {
     if (crit === 'lace') list = DICT.filter(e => e.tech === 'knit' && e.tags.fam === 'lace');
     else { const [k, v] = crit.split('='); list = DICT.filter(e => e.tech === W.tech && e.tags[k] === v); }
     $('wiz').innerHTML = trail() + `<p class="q">${list.length ? 'Puede ser…' : 'No encuentro coincidencias'}</p><p class="qhelp">${list.length ? 'Compara la miniatura con tu tela y ábrela en el analizador para ver cómo tejerla.' : 'El diccionario de esta versión es pequeño. Prueba otra respuesta.'}</p>
-      <div class="cards">${list.map(e => `<div class="st"><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><div class="al">${esc(e.en)}</div><p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Abrir en el analizador</button></div>`).join('')}</div>
+      <div class="cards">${list.map(e => `<div class="st"><div class="thumb">${thumb(e)}</div><h4>${esc(e.name)}</h4><div class="al">${esc(e.en)}</div><p>${esc(e.desc)}</p><button class="btn" data-id="${e.id}">Tejer este punto</button></div>`).join('')}</div>
       <p style="margin-top:16px"><button class="btn sec" id="wback">← Volver</button> <button class="btn sec" id="wre">Empezar de nuevo</button></p>`;
     $('wiz').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => loadEntry(b.dataset.id)); bindWiz(); return;
   }
@@ -432,11 +455,11 @@ function setView(v) {
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); save();
   if (v === 'diccionario') renderDict(); if (v === 'identificar') renderWiz(W.path.length ? null : 'start');
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => setView(b.dataset.v));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { setView(b.dataset.v); window.scrollTo(0, 0); });
 document.querySelectorAll('#tech button').forEach(b => b.onclick = () => { S.tech = b.dataset.t; S.cur = 0; renderAll(); });
 document.querySelectorAll('#dtech button').forEach(b => b.onclick = () => { DT = b.dataset.t; renderDict(); });
 $('q').oninput = renderDict;
-$('theme').onclick = () => { S.light = !S.light; renderAll(); if (S.view === 'diccionario') renderDict(); };
+$('theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; renderAll(); if (S.view === 'diccionario') renderDict(); };
 let tmr; $('txt').oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { S.text = $('txt').value; S.name = ''; renderAll(); }, 250); };
 $('castOn').oninput = () => { S.castOn = $('castOn').value; renderAll(); };
 $('terms').onchange = () => { S.terms = $('terms').value; renderAll(); };
