@@ -103,7 +103,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 .kv-prog{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.kv-prog div{height:100%;width:0;background:var(--acc);transition:width .25s}
 .kv-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;touch-action:pan-y}
 @media (min-width:1000px) and (orientation:landscape){.kv-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
-.kv-chart{max-height:300px;overflow:auto;background:var(--panel2);border-radius:12px;padding:10px}
+.kv-chart{height:min(320px,45vh);overflow:auto;background:var(--panel2);border-radius:12px;padding:10px}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:st}
 .step{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:clamp(19px,2.6vw,24px);line-height:1.35;cursor:pointer;user-select:none;min-height:60px}
 .step .ck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#1a1310}
@@ -180,16 +180,30 @@ input,select,textarea{border-radius:14px}
 
 .kv-hint{margin:0 0 6px 4px;font-size:14px}
 .kv-chart{cursor:pointer;-webkit-user-select:none;user-select:none}
-.kv-chart:active{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.kv-chart.tapped{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);transform:scale(.99)}.kv-chart{transition:transform .12s}
 .kv-tap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;min-height:44px;font-size:16px}
 .kv-tap .ghost{min-height:40px;padding:6px 14px}.kv-tap .ghost[disabled]{opacity:.4}
 .okmsg{color:var(--ok);font-weight:800}
-@media (max-width:700px){.kv-side{order:-1}.kv-chart{max-height:40vh}}
+@media (max-width:700px){.kv-side{order:-1}.kv-chart{height:40vh;max-height:40vh}}
+@media (max-height:500px) and (orientation:landscape){
+ header{padding:6px 14px;gap:10px}.brand{font-size:18px}.brand .logo{width:26px;height:26px}.brand small{display:none}
+ nav button{min-height:36px;padding:5px 12px;font-size:14px}.icon{width:38px;height:38px}
+ main{padding:8px 14px 0}
+ #amode{margin-bottom:6px!important}#amode button{min-height:34px;padding:5px 8px}
+ .kv{gap:6px}.kv-head{align-items:center}.kv-row{font-size:24px}.kv-name,#kvSide,.kv-prog,.kv-hint{display:none}
+ #wake{min-height:34px;padding:4px 12px;font-size:13px}
+ .kv-main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}.kv-side{order:0}
+ .kv-chart{height:calc(100vh - 225px);max-height:none}
+ #kvSteps{max-height:calc(100vh - 225px);overflow:auto;padding-right:4px}
+ .step{font-size:17px;min-height:46px;padding:9px 12px}
+ .kv-bar{padding:6px 0 calc(6px + env(safe-area-inset-bottom))}.btn.big{min-height:46px;font-size:17px}
+ #kvCount{display:none}.foot{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="var(--acc)"/><path d="M6 7l2 4 2-4M10 7l2 4 2-4M14 7l2 4 2-4M6 13l2 4 2-4M10 13l2 4 2-4M14 13l2 4 2-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Puntada<small>patrones de dos agujas y crochet · v0.4.1</small></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="var(--acc)"/><path d="M6 7l2 4 2-4M10 7l2 4 2-4M14 7l2 4 2-4M6 13l2 4 2-4M10 13l2 4 2-4M14 13l2 4 2-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Puntada<small>patrones de dos agujas y crochet · v0.4.2</small></div>
   <nav role="tablist" aria-label="Secciones">
     <button class="on" data-v="analizar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="7.5"/><path d="M5 9.5c4 0 9 3 12.5 7M4.3 13.5c4 .2 8 2.6 10.2 5.8M8 4.9c2.6 2 4.4 5.4 4.8 9.6M18.5 12l3-3"/></svg><span>Patrón</span></button>
     <button data-v="diccionario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20M8 7h8"/></svg><span>Diccionario</span></button>
@@ -211,7 +225,7 @@ input,select,textarea{border-radius:14px}
   <div class="kv-prog"><div id="kvBar"></div></div>
   <div class="kv-main">
    <div><ol class="steps" id="kvSteps"></ol><div id="kvMsg"></div></div>
-   <div class="kv-side"><div class="where kv-hint">Toca el gráfico para avanzar un punto</div><div class="kv-chart" id="kvChart" role="button" aria-label="Avanzar un punto"></div><div class="kv-tap" id="kvTap"></div><div class="where" id="kvCount" style="margin-top:10px"></div></div>
+   <div class="kv-side"><div class="where kv-hint">Toca el gráfico para pasar a la siguiente vuelta</div><div class="kv-chart" id="kvChart" role="button" aria-label="Siguiente vuelta"></div><div class="where" id="kvCount" style="margin-top:10px"></div></div>
   </div>
   <div class="kv-bar">
    <button class="btn sec big" id="kvPrev" aria-label="Vuelta anterior">←</button>
